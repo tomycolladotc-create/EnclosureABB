@@ -133,6 +133,7 @@ table.plano-revs td{padding:2px 4px}table.plano-revs input{width:100%;margin:0;p
 .lock-btn{padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:12px;color:var(--muted);white-space:nowrap}.lock-btn.on{background:#fef3c7;border-color:#d97706;color:#92400e;font-weight:600}
 .therm-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}.therm-btn.warn{background:#fef3c7;border-color:#d97706;color:#92400e}.therm-btn.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
 .therm-pop{min-width:290px;max-width:340px;padding:12px;display:flex;flex-direction:column;gap:8px}.therm-pop[hidden]{display:none}
+.therm-pop label.check{display:flex;align-items:flex-start;gap:8px;margin:2px 0;font-size:12px;line-height:1.35}.therm-pop label.check input{width:auto;margin:2px 0 0;flex:0 0 auto}
 .therm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}.therm-kpi{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.therm-kpi strong{display:block;font-size:14px;color:var(--ink)}
 .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.compare-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px}.compare-card h3{margin:0;font-size:14px}.compare-card .cmp-line{font-size:12px;color:var(--muted)}.compare-card .cmp-line strong{color:var(--ink)}
 .export-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.export-chk{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px}.export-chk.ok{border-color:#bbf7d0;background:#f0fdf4;color:#166534}.export-chk.warn{border-color:#fde68a;background:#fffbeb;color:#92400e}.export-chk.bad{border-color:#fecaca;background:#fef2f2;color:#991b1b}
@@ -143,6 +144,7 @@ table.plano-revs td{padding:2px 4px}table.plano-revs input{width:100%;margin:0;p
 /* P2/P3/P4: puerta, borneras, obras, diff revisiones, import tabla, regla y update badge */
 .update-badge{margin-left:8px;padding:3px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:600;text-decoration:none;border:1px solid #93c5fd}
 .import-alt{display:flex;align-items:center;gap:10px;margin:10px 0 14px;flex-wrap:wrap;font-size:12px}
+.import-alt .filebtn{display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#eef1f4;color:var(--ink);font-weight:500;cursor:pointer}.import-alt .filebtn:hover{background:#e2e8f0}
 .obra-tree{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 14px}
 .obra-group{margin-bottom:10px}.obra-group h4{margin:0 0 6px;font-size:13px;color:var(--ink)}
 .obra-node{padding:4px 8px;border-left:2px solid #cbd5e1;margin:3px 0;font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}

@@ -375,20 +375,18 @@ def diff_projects(old_proj: dict, new_proj: dict, catalog: dict) -> dict:
 def make_revision_snapshot(project: dict) -> dict:
     """Crea una instantánea compacta del proyecto para comparar revisiones futuras.
 
-    Conserva únicamente los datos técnicos necesarios (envolvente, equipos, señales,
-    térmica, elementos en puerta, bornera y accesorios) para mantener liviano el JSON.
+    Conserva únicamente los datos técnicos necesarios (envolvente completa para BOM,
+    equipos, acometida, señales, térmica, elementos en puerta, bornera y accesorios)
+    para mantener liviano el JSON y evitar diferencias fantasma en el cómputo.
     """
     p = project or {}
-    enc = p.get("enclosure") or {}
-    compact_enc: dict = {"id": enc.get("id")}
-    if enc.get("mountingLayout") is not None:
-        compact_enc["mountingLayout"] = copy.deepcopy(enc["mountingLayout"])
-
     return {
-        "enclosure": compact_enc,
+        "project": p.get("project") or "",
+        "enclosure": copy.deepcopy(p.get("enclosure") or {}),
+        "feeder": copy.deepcopy(p.get("feeder") or {}),
         "devices": copy.deepcopy(p.get("devices") or []),
         "devicesNotDrawn": copy.deepcopy(p.get("devicesNotDrawn") or []),
-        "signals": copy.deepcopy(p.get("signals") or []),
+        "signals": copy.deepcopy(p.get("signals") or {}),
         "thermal": copy.deepcopy(p.get("thermal") or {}),
         "doorElements": copy.deepcopy(p.get("doorElements") or []),
         "terminalBlock": copy.deepcopy(p.get("terminalBlock") or {}),

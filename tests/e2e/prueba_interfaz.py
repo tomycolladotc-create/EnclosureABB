@@ -55,7 +55,8 @@ def main():
         fixture.write_bytes((ROOT / "datos" / "ts4_topografia.json").read_bytes())
         port = "8797"
         env = {**os.environ, "ABB_EDITOR_PORT": port, "ABB_PROJECTS_DIR": str(project_dir),
-               "ABB_FORMATS_DIR": str(Path(workspace.name) / "formatos")}
+               "ABB_FORMATS_DIR": str(Path(workspace.name) / "formatos"),
+               "ABB_PRICES_FILE": str(Path(workspace.name) / "precios.json")}
         start = "import proyectos, runpy; proyectos.LEGACY['ts4'] = proyectos.PROJECTS_DIR / 'ts4.json'; runpy.run_module('app', run_name='__main__')"
         server = subprocess.Popen([sys.executable, "-c", start], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
         time.sleep(2)
@@ -463,6 +464,59 @@ def main():
                 pg.click(".brand"); wait_idle(pg, 2500)
                 card = pg.inner_text(".card-p.current") if pg.locator(".card-p.current").count() else ""
                 check(f"importar {name}: tarjeta actualizada al volver", short in card and f"{n_dev} equipo" in card, card[:80])
+
+            # 12) Simulación de usuario final de las mejoras P1–P4 (térmico, candado, comparador, regla, puerta, borneras, precios, perfiles, etiquetas, checklist, diff, obra y CSV).
+            pg.goto(f"{url}/?id=ts4#editor", wait_until="networkidle"); wait_idle(pg, 1500)
+            t0 = pg.inner_text("#thermalBtnLabel")
+            check("P1 térmico: botón muestra temperatura en °C", "°C" in t0, t0)
+            pg.click("#thermalBtn"); pg.select_option("#thermalMounting", "wall_flush"); wait_idle(pg, 800)
+            t1 = pg.inner_text("#thermalBtnLabel")
+            pg.check("#thermalVent"); wait_idle(pg, 800)
+            t2 = pg.inner_text("#thermalBtnLabel")
+            check("P1 térmico: montaje embutido y ventilación forzada actualizan T interna", t1 != t0 and t2 != t1, f"{t0} -> {t1} -> {t2}")
+            pg.keyboard.press("Escape")
+            pg.click("#lockEnclosureBtn"); pg.wait_for_timeout(200)
+            check("P1 candado: fija y destraba el gabinete", "Fijo" in pg.inner_text("#lockEnclosureBtn") and pg.evaluate("!!project.lockEnclosure"))
+            pg.click("#lockEnclosureBtn"); pg.wait_for_timeout(200)
+            pg.click("#moreBtn"); pg.click("#compareLayoutsBtn"); wait_idle(pg, 1800)
+            check("P1 comparador: muestra alternativas KD y GD", pg.is_visible("#comparePanel") and pg.locator("#compareGrid .compare-card").count() == 2)
+            pg.click("#compareClose"); pg.wait_for_timeout(200)
+            pg.click("#measureBtn"); pg.wait_for_timeout(200)
+            b_box = pg.locator("#board").bounding_box()
+            pg.mouse.click(b_box["x"] + b_box["width"] * 0.35, b_box["y"] + b_box["height"] * 0.4)
+            pg.wait_for_timeout(150)
+            pg.mouse.click(b_box["x"] + b_box["width"] * 0.65, b_box["y"] + b_box["height"] * 0.55)
+            pg.wait_for_timeout(300)
+            check("P3 regla: mide distancia en mm sobre el SVG", pg.locator("#measureOverlay").count() == 1)
+            pg.click("#measureBtn"); pg.wait_for_timeout(150)
+            pg.click("#viewDoor"); pg.wait_for_timeout(400)
+            pg.click("#signalsBtn"); pg.click("#signalsPop .sig-opt[data-sig='3']"); wait_idle(pg, 1500)
+            pg.click("#signalsBtn"); pg.select_option("#pilotColorSel", "verde"); pg.wait_for_timeout(300); pg.keyboard.press("Escape")
+            check("P2 puerta: color verde en testigos", "#16a34a" in pg.inner_html("#board"))
+            pg.click("#addDoorElBtn"); pg.select_option("#doorElType", "multimedidor-96"); pg.fill("#doorElText", "M4M"); pg.click("#doorElForm button[type=submit]"); pg.wait_for_timeout(400)
+            check("P2 puerta: elemento agregado en puerta cerrada", pg.locator("#board .door-el").count() >= 1)
+            pg.click("#viewInt"); pg.wait_for_timeout(300)
+            pg.click("#moreBtn"); pg.fill("#projectObra", "Obra Demo"); pg.dispatch_event("#projectObra", "change"); pg.check("#terminalBlockToggle"); pg.wait_for_timeout(400)
+            pg.click("#showBornerasBtn"); wait_idle(pg, 800)
+            check("P2 borneras: planilla con bornes de salida", pg.is_visible("#bornerasPanel") and pg.locator("#bornerasBody tr").count() > 0)
+            pg.click("#bornerasClose"); pg.wait_for_timeout(200)
+            pg.click("button[data-go='export']"); wait_idle(pg, 1200)
+            check("P1 exportar: revisión geométrica y eléctrica separadas", pg.is_visible("#exportGeoChk") and pg.is_visible("#exportElecChk"))
+            with pg.expect_download() as dl_et:
+                pg.click("#exportEtiquetas")
+            check("P2 etiquetas: descarga PDF 1:1 válido", Path(dl_et.value.path()).read_bytes().startswith(b"%PDF"))
+            with pg.expect_download() as dl_chk:
+                pg.click("#exportChecklist")
+            check("P4 acta normativa: descarga PDF válido", Path(dl_chk.value.path()).read_bytes().startswith(b"%PDF"))
+            if workspace:
+                tbl_csv = Path(workspace.name) / "TS_CSV.csv"
+                tbl_csv.write_text("Circuito;Descripcion;Polos;In;Curva;Icu;Tipo;Cable;Longitud\nC1;Luz;1P;16;C;10;termo;2x2.5+1G2.5;15\nC2;Tomas;2P;20;C;10;termo;2x4+1G4;20\n", encoding="utf-8")
+                pg.click("button[data-go='projects']"); wait_idle(pg, 1000)
+                pg.click("#toggleObraTreeBtn"); wait_idle(pg, 600)
+                check("P3 árbol de obra: agrupa Obra Demo", pg.is_visible("#obraTreeBox") and "Obra Demo" in pg.inner_text("#obraTreeBox"))
+                pg.set_input_files("#tableImportFile", str(tbl_csv))
+                pg.wait_for_load_state("networkidle"); wait_idle(pg, 1500)
+                check("P4 importar CSV: arma tablero ≥2P con llenado de canaletas", pg.evaluate("project.devices.length===2 && project.devices.every(d=>(d.poles||2)>=2)") and pg.evaluate("Math.max(0,...(project.accessories||[]).filter(a=>a.type==='wiring_duct').map(a=>a.fillPct||0))>0"))
 
             check("sin errores de JavaScript", not errors, "; ".join(errors[:3]))
             browser.close()

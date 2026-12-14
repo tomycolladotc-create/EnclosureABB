@@ -228,7 +228,7 @@ function updateExportSummary(){
   const eErr=grp.electrical?.errors||0,eWarn=grp.electrical?.warnings||0;
   $('exportGeoChk').className='export-chk '+(gErr?'bad':gWarn?'warn':'ok');
   $('exportGeoChk').innerHTML=`<strong>Revisión geométrica:</strong> ${gErr?`${gErr} error(es)`:gWarn?`OK (${gWarn} aviso/s)`:'OK sin superposiciones ni faltantes'}`;
-  const th=validationResult.thermal,thTxt=th?` · T int. ${th.internalTopC} °C`:'';
+  const th=validationResult.thermal,thTxt=th?` · T int. ${Number(th.internalTopC).toFixed(1).replace('.',',')} °C`:'';
   const df=validationResult.ductFill,dfTxt=(df&&df.maxFillPct>0)?` · canaleta máx. ${df.maxFillPct}%`:'';
   $('exportElecChk').className='export-chk '+(eErr?'bad':eWarn?'warn':'ok');
   $('exportElecChk').innerHTML=`<strong>Verificaciones eléctricas:</strong> ${eErr?`${eErr} error(es)`:eWarn?`${eWarn} aviso(s) a revisar`:'OK'}${esc(thTxt+dfTxt)}`;
@@ -541,10 +541,10 @@ function syncLockUi(){const locked=!!project?.lockEnclosure;if($('lockEnclosureT
 function updateThermalUi(th){
  if(!$('thermalBtn'))return;
  if(!th){$('thermalBtnLabel').textContent='Térmico: —';$('thermalBtn').className='therm-btn';return}
- const st=th.status||'ok';
+ const st=th.status||'ok',f1=v=>Number(v).toFixed(1).replace('.',','),f2=v=>Number(v).toFixed(2).replace('.',',');
  $('thermalBtn').className='therm-btn'+(st==='overload'?' bad':st==='warning'?' warn':'');
- $('thermalBtnLabel').textContent=`Térmico: ${th.internalTopC} °C`+(st==='overload'?' !':'');
- if($('thermalKpis'))$('thermalKpis').innerHTML=`<div class="therm-kpi"><span class="muted">T interna techo</span><strong>${th.internalTopC} °C</strong></div><div class="therm-kpi"><span class="muted">Salto ΔT / máx.</span><strong>${th.deltaTK} / ${th.maxDeltaTK} K</strong></div><div class="therm-kpi"><span class="muted">Pérdidas (RDF ${th.rdf})</span><strong>${th.effectiveLossW} W</strong></div><div class="therm-kpi"><span class="muted">Sup. disipación Ae</span><strong>${th.coolingAreaM2} m²</strong></div>`;
+ $('thermalBtnLabel').textContent=`Térmico: ${f1(th.internalTopC)} °C`+(st==='overload'?' !':'');
+ if($('thermalKpis'))$('thermalKpis').innerHTML=`<div class="therm-kpi"><span class="muted">T interna techo</span><strong>${f1(th.internalTopC)} °C</strong></div><div class="therm-kpi"><span class="muted">Salto ΔT / máx.</span><strong>${f1(th.deltaTK)} / ${th.maxDeltaTK} K</strong></div><div class="therm-kpi"><span class="muted">Pérdidas (RDF ${th.rdf})</span><strong>${f1(th.effectiveLossW)} W</strong></div><div class="therm-kpi"><span class="muted">Sup. disipación Ae</span><strong>${f2(th.coolingAreaM2)} m²</strong></div>`;
  if($('thermalMounting')&&document.activeElement!==$('thermalMounting'))$('thermalMounting').value=th.mounting||'wall_surface';
  if($('thermalAmbient')&&document.activeElement!==$('thermalAmbient'))$('thermalAmbient').value=th.ambientC??35;
  if($('thermalVent'))$('thermalVent').checked=!!th.forcedVentilation;
@@ -1245,11 +1245,14 @@ const importPdf=async(file,fresh)=>{if(!file)return;notice('Leyendo PDF…');
   const bw=project.enclosure.externalBody.width,bh=project.enclosure.externalBody.height;
   const existing=(project.doorElements||[]).length;
   snapshot();project.doorElements=project.doorElements||[];
-  project.doorElements.push({id:'de-'+Date.now(),catalogId:cid,label:spec.label||cid,text,color,x:Math.round(Math.min(bw-60,Math.max(60,bw*0.25+(existing%3)*120))),y:Math.round(Math.max(80,bh*0.35-Math.floor(existing/3)*110))});
+  project.doorElements.push({id:'de-'+Date.now(),catalogId:cid,label:spec.label||cid,text,color,x:Math.round(Math.min(bw-60,Math.max(60,bw*0.25+(existing%3)*120))),y:Math.round(Math.max(80,bh*0.58-Math.floor(existing/3)*120))});
   $('doorElPanel').hidden=true;render();notice(`${spec.label||cid} agregado a la puerta (incluido en calado de taller y BOM).`);
  };
  if($('pilotColorSel'))$('pilotColorSel').onchange=()=>{
-  snapshot();project.signals=project.signals||{pilotLights:[]};project.signals.pilotColor=$('pilotColorSel').value;render();notice(`Color de testigos actualizado a ${$('pilotColorSel').value}.`);
+  const col=$('pilotColorSel').value;
+  snapshot();project.signals=project.signals||{pilotLights:[]};project.signals.pilotColor=col;
+  (project.signals.pilotLights||[]).forEach(l=>{l.color=col});
+  render();notice(`Color de testigos actualizado a ${col}.`);
  };
  if($('projectObra'))$('projectObra').onchange=()=>{snapshot();project.obra=$('projectObra').value.trim();markDirty();notice('Obra del tablero actualizada.')};
  if($('terminalBlockToggle'))$('terminalBlockToggle').onchange=()=>{
@@ -1305,29 +1308,34 @@ const importPdf=async(file,fresh)=>{if(!file)return;notice('Leyendo PDF…');
   const byId=Object.fromEntries((d.nodes||[]).map(n=>[n.id,n]));
   const renderNode=(id,depth=0)=>{const n=byId[id];if(!n)return '';return `<div class="obra-node" style="margin-left:${depth*18}px"><strong>${esc(n.name)}</strong><span class="muted">${n.devicesCount} eq.${n.mainInA?` · In ${n.mainInA} A`:''}</span><a href="?id=${encodeURIComponent(n.id)}#editor" class="link-btn">Abrir</a></div>`+(n.children||[]).map(c=>renderNode(c,depth+1)).join('')};
   const warns=(d.coherenceWarnings||[]).map(w=>`<div class="obra-warn">⚠ ${esc(w.message)}</div>`).join('');
-  box.innerHTML=(d.obras||[]).map(o=>`<div class="obra-group"><h4>${esc(o.obra)} (${(o.boardIds||[]).length})</h4>${(o.rootIds||o.boardIds||[]).map(id=>renderNode(id,0)).join('')}</div>`).join('')+warns||'<span class="muted">Sin tableros cargados.</span>';
+  box.innerHTML=(d.obras||[]).map(o=>`<div class="obra-group"><h4>${esc(o.name||o.obra||'Sin obra asignada')} (${(o.boardIds||[]).length})</h4>${(o.rootIds||o.boardIds||[]).map(id=>renderNode(id,0)).join('')}</div>`).join('')+warns||'<span class="muted">Sin tableros cargados.</span>';
  };
- /* Regla de medición en mm sobre el SVG (P3.11) */
+ /* Regla de medición en mm sobre el SVG (P3.11): captura eventos antes que equipos/canaletas para poder medir encima de ellos sin seleccionarlos */
  let measureMode=false,measureP1=null;
- if($('measureBtn'))$('measureBtn').onclick=()=>{measureMode=!measureMode;measureP1=null;$('measureBtn').classList.toggle('on',measureMode);const old=$('board').querySelector('#measureOverlay');if(old)old.remove();notice(measureMode?'Regla activa: hacé clic en dos puntos del tablero para medir en mm.':'Regla desactivada.')};
+ if($('measureBtn'))$('measureBtn').onclick=()=>{measureMode=!measureMode;measureP1=null;$('measureBtn').classList.toggle('on',measureMode);$('board').style.cursor=measureMode?'crosshair':'';const old=$('board').querySelector('#measureOverlay');if(old)old.remove();notice(measureMode?'Regla activa: hacé clic en dos puntos del tablero para medir en mm.':'Regla desactivada.')};
+ $('board').addEventListener('pointerdown',ev=>{if(measureMode){ev.stopPropagation();ev.preventDefault()}},true);
  $('board').addEventListener('click',ev=>{
-  if(!measureMode)return;ev.stopPropagation();
+  if(!measureMode)return;ev.stopPropagation();ev.preventDefault();
   const pt=$('board').createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
   const p=pt.matrixTransform($('board').getScreenCTM().inverse());
   if(!measureP1){measureP1=p;notice('Primer punto marcado; hacé clic en el segundo punto.');return}
   const dx=Math.abs(p.x-measureP1.x),dy=Math.abs(p.y-measureP1.y),dist=Math.hypot(dx,dy);
   const old=$('board').querySelector('#measureOverlay');if(old)old.remove();
+  const vb=($('board').getAttribute('viewBox')||'0 0 1000 1000').split(/\s+/).map(Number);
+  const sc=Math.max(1,(vb[2]||1000)/650);
+  const pw=118*sc,ph=26*sc,mx=(measureP1.x+p.x)/2,my=(measureP1.y+p.y)/2;
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='measureOverlay';g.style.pointerEvents='none';
-  g.innerHTML=`<line x1="${measureP1.x}" y1="${measureP1.y}" x2="${p.x}" y2="${p.y}" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6 3"/><circle cx="${measureP1.x}" cy="${measureP1.y}" r="4" fill="#2563eb"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563eb"/><rect x="${(measureP1.x+p.x)/2-52}" y="${(measureP1.y+p.y)/2-14}" width="104" height="22" rx="4" fill="#1e3a8a"/><text x="${(measureP1.x+p.x)/2}" y="${(measureP1.y+p.y)/2+1}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="Arial">${dist.toFixed(1)} mm</text>`;
+  g.innerHTML=`<line x1="${measureP1.x}" y1="${measureP1.y}" x2="${p.x}" y2="${p.y}" stroke="#2563eb" stroke-width="${2.8*sc}" stroke-dasharray="${7*sc} ${4*sc}"/><circle cx="${measureP1.x}" cy="${measureP1.y}" r="${4.5*sc}" fill="#2563eb"/><circle cx="${p.x}" cy="${p.y}" r="${4.5*sc}" fill="#2563eb"/><rect x="${mx-pw/2}" y="${my-ph/2}" width="${pw}" height="${ph}" rx="${5*sc}" fill="#1e3a8a"/><text x="${mx}" y="${my+4*sc}" text-anchor="middle" fill="#fff" font-size="${13*sc}" font-weight="700" font-family="Arial">${dist.toFixed(1).replace('.',',')} mm</text>`;
   $('board').appendChild(g);
-  notice(`Medida: ${dist.toFixed(1)} mm (ΔX ${dx.toFixed(1)} mm · ΔY ${dy.toFixed(1)} mm)`);
+  notice(`Medida: ${dist.toFixed(1).replace('.',',')} mm (ΔX ${dx.toFixed(1).replace('.',',')} mm · ΔY ${dy.toFixed(1).replace('.',',')} mm)`);
   measureP1=null;
- });
+ },true);
  /* Chequeo discreto de nueva versión (P4.13) */
  fetch('/api/update-check').then(r=>r.ok?r.json():null).then(u=>{
   if(u&&u.updateAvailable&&$('updateBadge')){$('updateBadge').hidden=false;$('updateBadge').href=u.releaseUrl||'#';$('updateBadge').textContent=`Nueva versión v${u.latestVersion}`}
  }).catch(()=>{});
  showScreen((location.hash||'#projects').slice(1));
+ window.addEventListener('hashchange',()=>{const s=(location.hash||'#projects').slice(1);if(document.getElementById('screen-'+s))showScreen(s)});
  render();
  if(location.hash==='#editor')await openCheck();
  const pendingNotice=sessionStorage.getItem('abb-notice');if(pendingNotice){sessionStorage.removeItem('abb-notice');notice(pendingNotice)}
