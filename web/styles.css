@@ -127,3 +127,15 @@ table.plano-revs td{padding:2px 4px}table.plano-revs input{width:100%;margin:0;p
 .multi-result{margin:10px 0 12px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fafbfc}
 .multi-row{display:flex;justify-content:space-between;gap:12px;padding:4px 2px;font-size:12.5px;border-bottom:1px solid #eef0f3}.multi-row:last-child{border-bottom:0}.multi-row.bad{color:var(--bad)}
 .multi-open{margin-left:8px;color:var(--abb);font-weight:600;text-decoration:none}.multi-open:hover{text-decoration:underline}
+
+/* P1: térmico, candado gabinete, comparador KD/GD, precios y perfiles de rótulo */
+.enc-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}.enc-row .enc-chip{flex:1;margin-bottom:0}
+.lock-btn{padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:12px;color:var(--muted);white-space:nowrap}.lock-btn.on{background:#fef3c7;border-color:#d97706;color:#92400e;font-weight:600}
+.therm-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}.therm-btn.warn{background:#fef3c7;border-color:#d97706;color:#92400e}.therm-btn.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.therm-pop{min-width:290px;max-width:340px;padding:12px;display:flex;flex-direction:column;gap:8px}.therm-pop[hidden]{display:none}
+.therm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}.therm-kpi{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.therm-kpi strong{display:block;font-size:14px;color:var(--ink)}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.compare-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px}.compare-card h3{margin:0;font-size:14px}.compare-card .cmp-line{font-size:12px;color:var(--muted)}.compare-card .cmp-line strong{color:var(--ink)}
+.export-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.export-chk{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px}.export-chk.ok{border-color:#bbf7d0;background:#f0fdf4;color:#166534}.export-chk.warn{border-color:#fde68a;background:#fffbeb;color:#92400e}.export-chk.bad{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+.bom-pricing{margin:6px 0;padding:8px 10px;border-radius:8px;background:#f0f9ff;border:1px solid #bae6fd;font-size:12px;color:#0c4a6e;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bom-pricing[hidden]{display:none}
+.rotulo-profiles{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}.rotulo-profiles select{flex:1;min-width:160px}
+.duct-fill{font-size:12px;margin-top:6px;padding:5px 8px;border-radius:6px;background:#f8fafc;border:1px solid var(--line)}.duct-fill.over{background:#fef2f2;border-color:#fecaca;color:#991b1b;font-weight:600}

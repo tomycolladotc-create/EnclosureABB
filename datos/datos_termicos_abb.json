@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "description": "Datos de disipación térmica de equipos ABB, factores de superficie efectiva (IEC TR 60890), factores de diversidad RDF (IEC 61439-1 Tabla 101) y kits de ventilación forzada.",
+  "defaults": {
+    "ambientC": 35.0,
+    "maxInternalC": 55.0,
+    "mounting": "wall_surface",
+    "kEnclosureSteel": 5.5,
+    "internalWiringFactor": 1.15,
+    "topTemperatureFactor": 1.1,
+    "warningRatio": 0.85,
+    "airflowCoeffWPerM3hK": 0.31,
+    "kitRefDeltaTK": 12.0,
+    "defaultPoles": 3,
+    "source": "IEC TR 60890:2014 (chapa de acero pintada k = 5,5 W/(m²·K), gradiente superior 1,1×, 15 % pérdidas de cableado/barras) e IEC 61439-1 (T_amb 35 °C, T_int máx. 55 °C)",
+    "status": "estandar-iec-60890"
+  },
+  "rdfTable": [
+    {
+      "maxCircuits": 1,
+      "rdf": 1.0,
+      "source": "IEC 61439-1 Tabla 101 (1 circuito de salida)",
+      "status": "estandar-iec-61439-1"
+    },
+    {
+      "maxCircuits": 3,
+      "rdf": 0.9,
+      "source": "IEC 61439-1 Tabla 101 (2 a 3 circuitos de salida)",
+      "status": "estandar-iec-61439-1"
+    },
+    {
+      "maxCircuits": 5,
+      "rdf": 0.8,
+      "source": "IEC 61439-1 Tabla 101 (4 a 5 circuitos de salida)",
+      "status": "estandar-iec-61439-1"
+    },
+    {
+      "maxCircuits": 9,
+      "rdf": 0.7,
+      "source": "IEC 61439-1 Tabla 101 (6 a 9 circuitos de salida)",
+      "status": "estandar-iec-61439-1"
+    },
+    {
+      "maxCircuits": 999,
+      "rdf": 0.6,
+      "source": "IEC 61439-1 Tabla 101 (10 o más circuitos de salida)",
+      "status": "estandar-iec-61439-1"
+    }
+  ],
+  "mountingFactors": {
+    "wall_surface": {
+      "label": "Adosado a pared",
+      "factors": {
+        "front": 1.4,
+        "top": 1.4,
+        "left": 0.9,
+        "right": 0.9,
+        "back": 0.5,
+        "bottom": 0.0
+      },
+      "source": "IEC TR 60890:2014 Tabla 1 (instalación adosada a pared, sin cubrir laterales ni techo)",
+      "status": "estandar-iec-60890"
+    },
+    "wall_flush": {
+      "label": "Embutido en pared",
+      "factors": {
+        "front": 1.4,
+        "top": 0.0,
+        "left": 0.5,
+        "right": 0.5,
+        "back": 0.5,
+        "bottom": 0.0
+      },
+      "source": "IEC TR 60890:2014 Tabla 1 (instalación embutida en pared, sólo frente libre)",
+      "status": "estandar-iec-60890"
+    },
+    "floor_wall": {
+      "label": "De piso contra pared",
+      "factors": {
+        "front": 1.4,
+        "top": 1.4,
+        "left": 0.9,
+        "right": 0.9,
+        "back": 0.5,
+        "bottom": 0.0
+      },
+      "source": "IEC TR 60890:2014 Tabla 1 (gabinete de piso contra pared, laterales y techo libres)",
+      "status": "estandar-iec-60890"
+    },
+    "floor_free": {
+      "label": "De piso aislado",
+      "factors": {
+        "front": 1.4,
+        "top": 1.4,
+        "left": 0.9,
+        "right": 0.9,
+        "back": 0.9,
+        "bottom": 0.0
+      },
+      "source": "IEC TR 60890:2014 Tabla 1 (gabinete de piso aislado por todos sus lados)",
+      "status": "estandar-iec-60890"
+    }
+  },
+  "devicePowerLoss": {
+    "families": [
+      {
+        "family": "S200P",
+        "pattern": "\\bS\\s?20[0-4]P\\b",
+        "brackets": [
+          {"maxInA": 6, "wattsPerPole": 1.8},
+          {"maxInA": 10, "wattsPerPole": 2.1},
+          {"maxInA": 16, "wattsPerPole": 2.5},
+          {"maxInA": 20, "wattsPerPole": 2.5},
+          {"maxInA": 25, "wattsPerPole": 3.2},
+          {"maxInA": 32, "wattsPerPole": 3.7},
+          {"maxInA": 40, "wattsPerPole": 4.5},
+          {"maxInA": 50, "wattsPerPole": 4.5},
+          {"maxInA": 63, "wattsPerPole": 4.8}
+        ],
+        "source": "ABB System pro M compact S200P (catálogo 2CSC400002D0209, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "S200M",
+        "pattern": "\\bS\\s?20[0-4]M\\b",
+        "brackets": [
+          {"maxInA": 6, "wattsPerPole": 1.8},
+          {"maxInA": 10, "wattsPerPole": 2.1},
+          {"maxInA": 16, "wattsPerPole": 2.5},
+          {"maxInA": 20, "wattsPerPole": 2.5},
+          {"maxInA": 25, "wattsPerPole": 3.2},
+          {"maxInA": 32, "wattsPerPole": 3.7},
+          {"maxInA": 40, "wattsPerPole": 4.8},
+          {"maxInA": 50, "wattsPerPole": 4.5},
+          {"maxInA": 63, "wattsPerPole": 4.8}
+        ],
+        "source": "ABB System pro M compact S200M (catálogo 2CSC400002D0209, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "S200",
+        "pattern": "\\bS\\s?20[0-4][A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 6, "wattsPerPole": 1.8},
+          {"maxInA": 10, "wattsPerPole": 2.1},
+          {"maxInA": 16, "wattsPerPole": 2.5},
+          {"maxInA": 20, "wattsPerPole": 2.5},
+          {"maxInA": 25, "wattsPerPole": 3.2},
+          {"maxInA": 32, "wattsPerPole": 3.7},
+          {"maxInA": 40, "wattsPerPole": 4.8},
+          {"maxInA": 50, "wattsPerPole": 4.5},
+          {"maxInA": 63, "wattsPerPole": 4.8}
+        ],
+        "source": "ABB System pro M compact S200 / S200L (catálogo 2CSC400002D0209, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "SN201",
+        "pattern": "\\bSN\\s?201[A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 6, "wattsPerPole": 1.0},
+          {"maxInA": 10, "wattsPerPole": 1.1},
+          {"maxInA": 16, "wattsPerPole": 1.3},
+          {"maxInA": 20, "wattsPerPole": 1.5},
+          {"maxInA": 25, "wattsPerPole": 1.8},
+          {"maxInA": 32, "wattsPerPole": 2.1},
+          {"maxInA": 40, "wattsPerPole": 2.4}
+        ],
+        "source": "ABB System pro M compact SN201 / SN201L (catálogo 2CSC400002D0209, pérdida por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "S800",
+        "pattern": "\\bS\\s?80[0-4][A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 16, "wattsPerPole": 2.6},
+          {"maxInA": 25, "wattsPerPole": 3.4},
+          {"maxInA": 32, "wattsPerPole": 3.7},
+          {"maxInA": 40, "wattsPerPole": 4.2},
+          {"maxInA": 50, "wattsPerPole": 4.8},
+          {"maxInA": 63, "wattsPerPole": 5.5},
+          {"maxInA": 80, "wattsPerPole": 6.4},
+          {"maxInA": 100, "wattsPerPole": 7.4},
+          {"maxInA": 125, "wattsPerPole": 8.8}
+        ],
+        "source": "ABB S800 High Performance MCB (catálogo 2CCC413003C0208, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "S290",
+        "pattern": "\\bS\\s?29[0-4][A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 80, "wattsPerPole": 6.5},
+          {"maxInA": 100, "wattsPerPole": 7.8},
+          {"maxInA": 125, "wattsPerPole": 9.5}
+        ],
+        "source": "ABB S290 MCB alta corriente (catálogo ABB 2CSC400002D0209, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "F200",
+        "pattern": "\\bF\\s?20[0-4](?:-SX?)?\\b",
+        "brackets": [
+          {"maxInA": 25, "wattsPerPole": 0.6},
+          {"maxInA": 40, "wattsPerPole": 1.2},
+          {"maxInA": 63, "wattsPerPole": 2.0},
+          {"maxInA": 80, "wattsPerPole": 2.5},
+          {"maxInA": 100, "wattsPerPole": 3.2},
+          {"maxInA": 125, "wattsPerPole": 4.0}
+        ],
+        "source": "ABB System pro M compact F200 RCCB (catálogo 2CSC400002D0209, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "A1",
+        "pattern": "\\bA1[ABCN]?\\b",
+        "brackets": [
+          {"maxInA": 40, "wattsPerPole": 3.5},
+          {"maxInA": 63, "wattsPerPole": 5.0},
+          {"maxInA": 80, "wattsPerPole": 6.5},
+          {"maxInA": 100, "wattsPerPole": 8.0},
+          {"maxInA": 125, "wattsPerPole": 10.5}
+        ],
+        "source": "ABB SACE Formula A1 (catálogo 1SDC210032D0204, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "XT1",
+        "pattern": "\\bXT1[A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 40, "wattsPerPole": 3.2},
+          {"maxInA": 63, "wattsPerPole": 4.8},
+          {"maxInA": 80, "wattsPerPole": 6.2},
+          {"maxInA": 100, "wattsPerPole": 7.8},
+          {"maxInA": 125, "wattsPerPole": 9.5},
+          {"maxInA": 160, "wattsPerPole": 12.0}
+        ],
+        "source": "ABB SACE Tmax XT1 (catálogo 1SDC210100D0206, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "XT2",
+        "pattern": "\\bXT2[A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 40, "wattsPerPole": 3.0},
+          {"maxInA": 63, "wattsPerPole": 4.5},
+          {"maxInA": 80, "wattsPerPole": 6.0},
+          {"maxInA": 100, "wattsPerPole": 7.5},
+          {"maxInA": 125, "wattsPerPole": 9.0},
+          {"maxInA": 160, "wattsPerPole": 11.5}
+        ],
+        "source": "ABB SACE Tmax XT2 (catálogo 1SDC210100D0206, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "XT3",
+        "pattern": "\\bXT3[A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 160, "wattsPerPole": 10.5},
+          {"maxInA": 200, "wattsPerPole": 13.5},
+          {"maxInA": 250, "wattsPerPole": 17.0}
+        ],
+        "source": "ABB SACE Tmax XT3 (catálogo 1SDC210100D0206, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "T2",
+        "pattern": "\\bT2[A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 63, "wattsPerPole": 4.8},
+          {"maxInA": 100, "wattsPerPole": 7.8},
+          {"maxInA": 125, "wattsPerPole": 9.5},
+          {"maxInA": 160, "wattsPerPole": 12.0}
+        ],
+        "source": "ABB SACE Tmax T2 (catálogo 1SDC210015D0208, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "T4",
+        "pattern": "\\bT4[A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 160, "wattsPerPole": 9.5},
+          {"maxInA": 250, "wattsPerPole": 14.5},
+          {"maxInA": 320, "wattsPerPole": 20.0}
+        ],
+        "source": "ABB SACE Tmax T4 (catálogo 1SDC210015D0208, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "E2.2",
+        "pattern": "\\bE2\\.2[A-Z]?\\b",
+        "brackets": [
+          {"maxInA": 800, "wattsPerPole": 22.0},
+          {"maxInA": 1250, "wattsPerPole": 38.0},
+          {"maxInA": 1600, "wattsPerPole": 55.0},
+          {"maxInA": 2000, "wattsPerPole": 75.0},
+          {"maxInA": 2500, "wattsPerPole": 105.0}
+        ],
+        "source": "ABB SACE Emax 2 E2.2 (catálogo 1SDC200023D0209, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      },
+      {
+        "family": "OT",
+        "pattern": "\\bOT\\s?\\d+[A-Z]*\\d*\\b",
+        "brackets": [
+          {"maxInA": 40, "wattsPerPole": 1.5},
+          {"maxInA": 63, "wattsPerPole": 2.8},
+          {"maxInA": 100, "wattsPerPole": 4.0},
+          {"maxInA": 125, "wattsPerPole": 6.3},
+          {"maxInA": 160, "wattsPerPole": 6.5},
+          {"maxInA": 250, "wattsPerPole": 6.5},
+          {"maxInA": 400, "wattsPerPole": 10.0},
+          {"maxInA": 630, "wattsPerPole": 25.0}
+        ],
+        "source": "ABB seccionadores bajo carga OT (catálogo 1SCC301020C0201, pérdida de potencia por polo a In)",
+        "status": "catalogo-abb"
+      }
+    ],
+    "fallbackWattsPerPoleByCurrent": {
+      "brackets": [
+        {"maxInA": 16, "wattsPerPole": 2.5},
+        {"maxInA": 32, "wattsPerPole": 3.8},
+        {"maxInA": 63, "wattsPerPole": 5.2},
+        {"maxInA": 125, "wattsPerPole": 9.5},
+        {"maxInA": 250, "wattsPerPole": 16.0},
+        {"maxInA": 400, "wattsPerPole": 24.0},
+        {"maxInA": 630, "wattsPerPole": 36.0},
+        {"maxInA": 1250, "wattsPerPole": 55.0},
+        {"maxInA": 9999, "wattsPerPole": 80.0}
+      ],
+      "defaultInA": 16.0,
+      "source": "Estimación conservadora por calibre nominal In (IEC TR 60890) para familias sin ficha cargada",
+      "status": "estimado-por-calibre"
+    }
+  },
+  "ventilationKits": [
+    {
+      "id": "vent-small",
+      "label": "Kit de ventilación forzada chico (55 m³/h)",
+      "description": "Kit de ventilación forzada 230 V AC (~55 m³/h, calado 125×125 mm): filtro ventilador + rejilla de salida con filtro + termostato NO 0–60 °C",
+      "coolingCapacityW": 200.0,
+      "airflowM3h": 55.0,
+      "cutoutMm": [125, 125],
+      "bomCategory": "Ventilación",
+      "status": "genérico",
+      "source": "Especificación genérica compatible con envolventes ABB SR2 / System pro E (IP54 con filtro)",
+      "components": [
+        {
+          "description": "Filtro ventilador de gabinete 230 V AC, caudal libre ~55 m³/h, IP54, calado 125×125 mm",
+          "quantity": 1,
+          "unit": "u"
+        },
+        {
+          "description": "Rejilla de salida de aire con filtro IP54, calado 125×125 mm",
+          "quantity": 1,
+          "unit": "u"
+        },
+        {
+          "description": "Termostato de gabinete contacto NO (0–60 °C) para comando de ventilador, montaje riel DIN",
+          "quantity": 1,
+          "unit": "u"
+        }
+      ]
+    },
+    {
+      "id": "vent-medium",
+      "label": "Kit de ventilación forzada mediano (120 m³/h)",
+      "description": "Kit de ventilación forzada 230 V AC (~120 m³/h, calado 223×223 mm): filtro ventilador + rejilla de salida con filtro + termostato NO 0–60 °C",
+      "coolingCapacityW": 450.0,
+      "airflowM3h": 120.0,
+      "cutoutMm": [223, 223],
+      "bomCategory": "Ventilación",
+      "status": "genérico",
+      "source": "Especificación genérica compatible con envolventes ABB SR2 / System pro E (IP54 con filtro)",
+      "components": [
+        {
+          "description": "Filtro ventilador de gabinete 230 V AC, caudal libre ~120 m³/h, IP54, calado 223×223 mm",
+          "quantity": 1,
+          "unit": "u"
+        },
+        {
+          "description": "Rejilla de salida de aire con filtro IP54, calado 223×223 mm",
+          "quantity": 1,
+          "unit": "u"
+        },
+        {
+          "description": "Termostato de gabinete contacto NO (0–60 °C) para comando de ventilador, montaje riel DIN",
+          "quantity": 1,
+          "unit": "u"
+        }
+      ]
+    },
+    {
+      "id": "vent-large",
+      "label": "Kit de ventilación forzada grande (250 m³/h)",
+      "description": "Kit de ventilación forzada 230 V AC (~250 m³/h, calado 291×291 mm): filtro ventilador + rejilla de salida con filtro + termostato NO 0–60 °C",
+      "coolingCapacityW": 900.0,
+      "airflowM3h": 250.0,
+      "cutoutMm": [291, 291],
+      "bomCategory": "Ventilación",
+      "status": "genérico",
+      "source": "Especificación genérica compatible con envolventes ABB System pro E (IP54 con filtro)",
+      "components": [
+        {
+          "description": "Filtro ventilador de gabinete 230 V AC, caudal libre ~250 m³/h, IP54, calado 291×291 mm",
+          "quantity": 1,
+          "unit": "u"
+        },
+        {
+          "description": "Rejilla de salida de aire con filtro IP54, calado 291×291 mm",
+          "quantity": 1,
+          "unit": "u"
+        },
+        {
+          "description": "Termostato de gabinete contacto NO (0–60 °C) para comando de ventilador, montaje riel DIN",
+          "quantity": 1,
+          "unit": "u"
+        }
+      ]
+    }
+  ]
+}

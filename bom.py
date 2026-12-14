@@ -567,6 +567,16 @@ def build_bom(project, catalog, accessory_catalog=None, order_codes=None, mode="
         else:
             add("Cable", None, f"Cable {ins_txt}{sec_fmt} mm²{main_txt}", 1, "u", g["tags"],
                 "a confirmar: definir longitud en metros", generic=True)
+
+    # 6) Ventilación forzada (si el usuario la activó en la configuración térmica del tablero)
+    if (project.get("thermal") or {}).get("forcedVentilation"):
+        try:
+            import termico
+            for item in termico.ventilation_bom_items(project, catalog):
+                add(item["category"], item.get("code") or None, item["description"], item["quantity"],
+                    item.get("unit", "u"), [], item.get("status", "genérico"), item.get("source", ""), generic=True)
+        except Exception:
+            pass
     return rows
 
 

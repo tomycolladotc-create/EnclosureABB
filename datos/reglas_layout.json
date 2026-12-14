@@ -21,6 +21,30 @@
  "ductSideMaxWidthMm": 60,
  "ductMinFreeBetweenMm": 50,
  "ductMinWidthMm": 25,
+ "ductFill": {
+  "_ayuda": "Cálculo de llenado real de canaletas ranuradas (criterio AEA 90364 / buena práctica de tableristas: máx. 50 % de sección útil interior). Diámetros exteriores aproximados de conductores unipolares aislados Cu/PVC-XLPE en mm.",
+  "maxFillPercent": 50,
+  "usefulAreaFactor": 0.85,
+  "defaultSectionMm2": 2.5,
+  "outerDiameterMmBySection": {
+   "1.5": 3.0,
+   "2.5": 3.6,
+   "4": 4.2,
+   "6": 4.8,
+   "10": 6.2,
+   "16": 7.5,
+   "25": 9.4,
+   "35": 10.8,
+   "50": 12.6,
+   "70": 14.8,
+   "95": 17.0,
+   "120": 19.0,
+   "150": 21.2,
+   "185": 23.6,
+   "240": 26.8,
+   "300": 30.0
+  }
+ },
  "peTerminalId": "te-dbl125-pe",
  "_ayuda_pe": "Bornera de tierra por defecto (id de datos/accesorios_abb.json → earthTerminals). Con 'repartidor' se usa un bloque por cada N salidas (N del catálogo) y un tope en cada punta. 'entrelec-m4-6p' vuelve a los bornes individuales.",
  "ductBandMm": 50,
@@ -132,7 +156,8 @@
    "Barra de distribución",
    "Bornera de tierra (PE)",
    "Barra de tierra (PE)",
-   "Cable"
+   "Cable",
+   "Ventilación"
   ],
   "exclude": [
    "Canaleta",

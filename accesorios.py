@@ -5,6 +5,7 @@ Todo lo que arma este módulo es una PROPUESTA marcada con auto=True: se reempla
 La geometría es esquemática (rectángulos con las medidas del catálogo) hasta tener el CAD de cada pieza.
 """
 import json
+import math
 import re
 from pathlib import Path
 import rutas
@@ -471,7 +472,154 @@ def propose(project, catalog=None):
         out.extend(_propose_ducts(project, catalog, rails, devices, out))
     for item in out:
         _describe(item, catalog)
+    compute_duct_fill(project, [a for a in out if a.get("type") == "wiring_duct"], rules)
     return out
+
+
+def parse_cable_conductors(cable_str, default_section=2.5):
+    """Convierte una formación de cable e-Design (ej. '3x(1x240)+1x120+1G120', '4x10+1G10', '2x2,5+1G2,5')
+    en la lista de secciones de cobre (mm²) de cada conductor individual."""
+    if not cable_str or not isinstance(cable_str, str):
+        return []
+    text = cable_str.strip().replace("×", "x").replace("X", "x").replace(",", ".")
+    out = []
+    for part in re.split(r"\s*\+\s*", text):
+        p = part.strip()
+        if not p:
+            continue
+        # 3x(2x150) o 3x(1x240)
+        m = re.match(r"^(\d+)\s*x\s*\(\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*\)$", p)
+        if m:
+            count = int(m.group(1)) * int(m.group(2))
+            sec = float(m.group(3))
+            out.extend([sec] * min(count, 40))
+            continue
+        # 1G120 o G10 o 2G50 (tierra)
+        m = re.match(r"^(\d*)\s*[gG]\s*(\d+(?:\.\d+)?)$", p)
+        if m:
+            count = int(m.group(1)) if m.group(1) else 1
+            sec = float(m.group(2))
+            out.extend([sec] * min(count, 40))
+            continue
+        # 4x10 o 2x2.5
+        m = re.match(r"^(\d+)\s*x\s*(\d+(?:\.\d+)?)$", p)
+        if m:
+            count = int(m.group(1))
+            sec = float(m.group(2))
+            out.extend([sec] * min(count, 40))
+            continue
+    return out
+
+
+def _outer_diameter_mm(section_mm2, diam_table):
+    """Diámetro exterior estimado (mm) para una sección en mm², interpolando linealmente en la tabla de reglas_layout.json."""
+    pts = sorted((float(k), float(v)) for k, v in (diam_table or {}).items())
+    if not pts:
+        return math.sqrt(4.0 * max(section_mm2, 0.5) / math.pi) * 1.65
+    if section_mm2 <= pts[0][0]:
+        return pts[0][1]
+    if section_mm2 >= pts[-1][0]:
+        return pts[-1][1] * math.sqrt(section_mm2 / pts[-1][0])
+    for i in range(len(pts) - 1):
+        s0, d0 = pts[i]
+        s1, d1 = pts[i + 1]
+        if s0 <= section_mm2 <= s1:
+            t = (section_mm2 - s0) / max(s1 - s0, 1e-9)
+            return d0 + t * (d1 - d0)
+    return pts[-1][1]
+
+
+def cable_area_mm2(cable_str, rules=None):
+    """Devuelve (area_total_mm2, cantidad_conductores) del cable usando los diámetros de datos/reglas_layout.json -> ductFill."""
+    cfg = (rules or _load_rules()).get("ductFill") or {}
+    diam_table = cfg.get("outerDiameterMmBySection") or {}
+    conductors = parse_cable_conductors(cable_str, cfg.get("defaultSectionMm2", 2.5))
+    area = sum(math.pi * (_outer_diameter_mm(sec, diam_table) / 2.0) ** 2 for sec in conductors)
+    return area, len(conductors)
+
+
+def compute_duct_fill(project, ducts=None, rules=None):
+    """Calcula el % de llenado real de cada canaleta según los cables cargados en los equipos del tablero.
+    Enriquece cada canaleta en el lugar con usefulAreaMm2, cableAreaMm2, fillPct, cableCount, conductorCount, overfilled."""
+    rules = rules or _load_rules()
+    cfg = rules.get("ductFill") or {}
+    max_fill = float(cfg.get("maxFillPercent", 50))
+    useful_factor = float(cfg.get("usefulAreaFactor", 0.85))
+    if ducts is None:
+        ducts = [a for a in project.get("accessories", []) if a.get("type") == "wiring_duct"]
+    if not ducts:
+        return {"maxFillPct": 0.0, "overfilledCount": 0, "maxAllowedPct": max_fill, "ductsEvaluated": 0}
+
+    devices = [d for d in project.get("devices", []) if d.get("shell")]
+    h_ducts = [d for d in ducts if d.get("orientation") != "v"]
+    v_ducts = [d for d in ducts if d.get("orientation") == "v"]
+
+    # Precalcular área de cable por equipo (el cable de salida del circuito; si es cabecera sin cable propio, usa feeder.cable)
+    dev_cables = []
+    feeder_cable = (project.get("feeder") or {}).get("cable")
+    for d in devices:
+        cstr = d.get("cable")
+        if not cstr and not d.get("circuit") and feeder_cable:
+            cstr = feeder_cable
+        area, conds = cable_area_mm2(cstr, rules) if cstr else (0.0, 0)
+        if area > 0:
+            dev_cables.append((d, area, conds))
+
+    # Mapear cada equipo con cable a su canaleta horizontal más cercana (que solape en X) y a la vertical de su lado.
+    h_acc = {id(dt): [0.0, 0, 0] for dt in h_ducts}  # [area, circuits, conductors]
+    v_acc = {id(dt): [0.0, 0, 0] for dt in v_ducts}
+    fw = (project.get("enclosure") or {}).get("functional", {}).get("width") or 600.0
+    mid_x = fw / 2.0
+
+    for d, area, conds in dev_cables:
+        dx0, dx1 = d.get("x", 0.0), d.get("x", 0.0) + d.get("w", 0.0)
+        dy0, dy1 = d.get("y", 0.0), d.get("y", 0.0) + d.get("h", 0.0)
+        dcx = (dx0 + dx1) / 2.0
+        # Canaleta horizontal más cercana (arriba o abajo) que solape en X
+        cands_h = []
+        for dt in h_ducts:
+            if dt["x"] < dx1 and dx0 < dt["x"] + dt["w"]:
+                dist = min(abs((dt["y"] + dt["h"]) - dy0), abs(dt["y"] - dy1))
+                cands_h.append((dist, dt))
+        if cands_h:
+            best_h = min(cands_h, key=lambda t: t[0])[1]
+            h_acc[id(best_h)][0] += area
+            h_acc[id(best_h)][1] += 1
+            h_acc[id(best_h)][2] += conds
+        # Canaleta vertical más cercana al lado del equipo
+        if v_ducts:
+            best_v = min(v_ducts, key=lambda dt: abs((dt["x"] + dt["w"] / 2.0) - dcx))
+            v_acc[id(best_v)][0] += area
+            v_acc[id(best_v)][1] += 1
+            v_acc[id(best_v)][2] += conds
+
+    max_pct = 0.0
+    overfilled = 0
+    for dt in ducts:
+        sec_w = float(dt.get("sectionMm") or (dt["w"] if dt.get("orientation") == "v" else dt["h"]) or 25)
+        sec_d = float(dt.get("depthMm") or 40)
+        useful = max(sec_w * sec_d * useful_factor, 1.0)
+        area, cnt, conds = (v_acc if dt.get("orientation") == "v" else h_acc).get(id(dt), [0.0, 0, 0])
+        pct = round(100.0 * area / useful, 1) if area > 0 else 0.0
+        over = pct > max_fill
+        dt["usefulAreaMm2"] = round(useful, 1)
+        dt["cableAreaMm2"] = round(area, 1)
+        dt["fillPct"] = pct
+        dt["cableCount"] = cnt
+        dt["conductorCount"] = conds
+        dt["maxFillPct"] = max_fill
+        dt["overfilled"] = over
+        if dt.get("auto"):
+            if cnt > 0:
+                dt["note"] = f"llenado estimado {pct:.0f} % ({cnt} circuitos; máx. {max_fill:g} %)"
+            else:
+                dt["note"] = "canaleta propuesta; sin secciones de cable cargadas"
+        if pct > max_pct:
+            max_pct = pct
+        if over:
+            overfilled += 1
+
+    return {"maxFillPct": round(max_pct, 1), "overfilledCount": overfilled, "maxAllowedPct": max_fill, "ductsEvaluated": len(ducts)}
 
 
 def complete(project, catalog=None, auto_confirm=False):
@@ -491,4 +639,5 @@ def complete(project, catalog=None, auto_confirm=False):
         elif auto_confirm and a.get("needsConfirmation"):
             a["decision"] = "confirmed"
     project["accessories"] = manual + new
+    compute_duct_fill(project, [a for a in project["accessories"] if a.get("type") == "wiring_duct"])
     return project

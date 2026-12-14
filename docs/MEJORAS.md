@@ -1,7 +1,27 @@
 # Mejoras, agregados y cosas por hacer
 
 > Lista viva: el detalle de cada cambio está en BITACORA.md y la foto del proyecto en ESTADO.md.
-> Actualizado: 2026-11-19 · Claude. Marcar `[Claude]` / `[Codex]` al tomar un ítem.
+> Actualizado: 2026-12-14 · Antigravity. Marcar `[Claude]` / `[Codex]` / `[Antigravity]` al tomar un ítem.
+
+## Plan priorizado de funcionalidades (2026-12-14)
+- **P1 — Implementado (2026-12-14):**
+  - [x] Cálculo térmico IEC 61439-1 / IEC TR 60890 (`termico.py`, `datos/datos_termicos_abb.json`, popover en editor y ventilación forzada al BOM).
+  - [x] Dimensionamiento / llenado real de canaletas por sección de cables (`accesorios.compute_duct_fill`, aviso `duct_overfilled`, indicador en editor).
+  - [x] Presupuestador local con lista de precios CSV/Excel (`precios.py`, BOM y `excel_equipamiento.py`) + comparador **Kit KD vs Riel libre (GD)** (`/api/compare-layouts`).
+  - [x] Perfiles de rótulo guardables (`rotulos.py`), candado **Fijar gabinete** (`lockEnclosure`) y separación **Revisión geométrica vs Verificaciones eléctricas** en Exportar.
+- **P2 — Próximo (taller y equipamiento real):**
+  - [ ] Elementos configurables en puerta cerrada (multimedidor 96×96, selectoras, pulsadores, color/leyenda por testigo) reflejados en `taller.py` y BOM.
+  - [ ] Bornera de salida (potencia/control) + planilla de borneras en Excel/PDF.
+  - [ ] Cierre de catálogo ABB (SR2 puerta vidriada VK, zócalos ZA, IS2/AM2, códigos pendientes, profundidades XT/OT/S800/T2, fusibles `E 91/32` junto al general).
+  - [ ] Etiquetas de grabado y marcadores de cable listos para imprimir.
+- **P3 — Multi-tablero y edición avanzada:**
+  - [ ] Gestión por Obras (carpetas) + árbol padre–hijo y exportación en un clic.
+  - [ ] Comparador de revisiones (diff técnico y delta de BOM).
+  - [ ] Edición asistida en lienzo (multi-selección, snap a bordes, regla de medición en mm).
+- **P4 — Ecosistema:**
+  - [ ] Importación de circuitos desde planilla Excel/CSV sin e-Design.
+  - [ ] Aviso de nueva release de Windows en `escritorio.py`.
+  - [ ] Checklist normativo AEA 90364 / IEC 61439 cerrado y exportable.
 
 ## Hecho (últimas sesiones)
 - Lista de materiales a prueba de compra errónea: sin renglones repetidos, placa PF fuera si viene con el SR2, System pro E pieza por pieza, códigos combinados separados, canaletas en tiras de 2 m con despiece, peines por código con tramos, equipos no dibujados incluidos, controles antes de comprar (pantalla, CSV y DXF).

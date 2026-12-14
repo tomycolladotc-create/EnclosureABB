@@ -107,10 +107,69 @@ def validate(project, catalog, rules):
         findings.append(_finding("warning", "reserve_below", f"Reserva libre en los rieles: {reserve['freePercent']:g} % (se pidió {reserve['requested']:g} %). "
                                  "Rearmá con el armado automático o usá un gabinete más grande.", []))
 
+    # Llenado real de canaletas por cables cargados (P1.2)
+    duct_fill = {"maxFillPct": 0.0, "overfilledCount": 0, "maxAllowedPct": 50.0, "ductsEvaluated": 0}
+    try:
+        import accesorios as acc_mod
+        duct_fill = acc_mod.compute_duct_fill(project)
+        for dt in project.get("accessories", []):
+            if dt.get("type") == "wiring_duct" and dt.get("overfilled"):
+                findings.append(_finding(
+                    "warning", "duct_overfilled",
+                    f"Canaleta {dt.get('sectionMm', '?'):g}×{dt.get('depthMm', '?'):g} mm con llenado estimado de {dt.get('fillPct', 0):g} % "
+                    f"(máx. {dt.get('maxFillPct', 50):g} %, {dt.get('cableCount', 0)} circuitos). Elegí una sección más ancha o profunda.",
+                    [],
+                ))
+    except Exception:
+        pass
+
+    # Disipación térmica según IEC 61439-1 / IEC TR 60890 (P1.1)
+    thermal = None
+    try:
+        import termico
+        thermal = termico.analyze_thermal(project, catalog)
+        if thermal.get("status") == "overload":
+            kit_txt = f" Se recomienda {thermal['recommendedKit']['label']}." if thermal.get("recommendedKit") else ""
+            findings.append(_finding(
+                "warning", "thermal_overload",
+                f"Disipación térmica excedida: T interna estimada {thermal['internalTopC']:g} °C "
+                f"(ΔT {thermal['deltaTK']:g} K > máx. {thermal['maxDeltaTK']:g} K, {thermal['effectiveLossW']:g} W).{kit_txt}",
+                [],
+            ))
+        elif thermal.get("status") == "warning":
+            findings.append(_finding(
+                "warning", "thermal_warning",
+                f"Margen térmico ajustado: T interna estimada {thermal['internalTopC']:g} °C "
+                f"(ΔT {thermal['deltaTK']:g} K / máx. {thermal['maxDeltaTK']:g} K, {thermal['effectiveLossW']:g} W).",
+                [],
+            ))
+    except Exception:
+        pass
+
+    # Clasificación única de controles: geométricos/constructivos vs. eléctricos/de compra (P1.4)
+    electrical_codes = {
+        "breaking_capacity_low", "busbar_undersized", "neutral_bar_as_phase",
+        "pe_outputs_short", "pe_input_undersized", "signal_fuses_missing",
+        "thermal_overload", "thermal_warning", "duct_overfilled",
+        "unifilar_distinto", "unifilar_sin_verificar", "feeder_name_mismatch",
+    }
+    by_group = {"geometric": {"errors": 0, "warnings": 0}, "electrical": {"errors": 0, "warnings": 0}}
     counts = {"errors": 0, "warnings": 0}
     for finding in findings:
-        counts["errors" if finding["level"] == "error" else "warnings"] += 1
-    return {"ok": counts["errors"] == 0, **counts, "findings": findings, "reserve": reserve}
+        grp = "electrical" if finding.get("code") in electrical_codes else "geometric"
+        finding["group"] = grp
+        bucket = "errors" if finding["level"] == "error" else "warnings"
+        counts[bucket] += 1
+        by_group[grp][bucket] += 1
+    return {
+        "ok": counts["errors"] == 0,
+        **counts,
+        "findings": findings,
+        "reserve": reserve,
+        "ductFill": duct_fill,
+        "thermal": thermal,
+        "summaryByGroup": by_group,
+    }
 
 
 def rail_reserve(project, catalog, rules):

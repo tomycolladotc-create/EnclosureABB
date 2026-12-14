@@ -301,6 +301,8 @@ def autolayout(project, catalog, rules=None, free_rails=False, exclude=(), only=
         new["accessories"] = [a for a in new.get("accessories", []) if not a.get("auto")]
         return new, {"gabinete": enc["id"], "kit": (enc.get("kdKit") or {}).get("kit"), "intentos": tried, "rielLibre": free_rails, "alternativaRielLibre": None if free_rails else _free_rail_alternative(project, candidates, catalog, rules, pe_reserve, enc)}
     if only:
+        if project.get("lockEnclosure"):
+            raise ValueError(f"El contenido no entra en el gabinete fijado ({only}); destrabá «Fijar gabinete» o elegí uno más grande")
         raise ValueError(f"El contenido no entra en el gabinete elegido ({only}); se mantiene el anterior")
     raise ValueError("Ningún gabinete del catálogo aloja este contenido con los criterios de datos/reglas_layout.json")
 
@@ -332,6 +334,9 @@ def autolayout_conforme(project, catalog, rules=None, free_rails=False, only=Non
     """Arma el tablero y completa los accesorios de normativa. Si un accesorio no entra (bornes PE, bloque de distribución),
     compara agrandar el gabinete contra agregar una fila de riel libre y se queda con el gabinete más chico
     (lección 2026-11-19: TSMAQ1 y TS AUX 3 pasaban de 500×400 a 800×800 por un bloque que entraba en una fila más)."""
+    locked = bool(project.get("lockEnclosure")) and not only
+    if locked:
+        only = (project.get("enclosure") or {}).get("id") or None
     area = lambda r: r[0]["enclosure"]["externalBody"]["width"] * r[0]["enclosure"]["externalBody"]["height"]
     best, ok = _conforme_loop(project, catalog, rules, free_rails, only, 0)
     if best[1].get("gabinetesDescartados") or not ok:
@@ -342,4 +347,6 @@ def autolayout_conforme(project, catalog, rules=None, free_rails=False, only=Non
                 best = alt
         except ValueError:
             pass
+    if locked:
+        best[1]["gabineteFijado"] = True
     return best

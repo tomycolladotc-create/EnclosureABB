@@ -77,10 +77,17 @@ def nameplates(projects, catalog):
     return rows
 
 
-def build_xlsx(projects, catalog, mode="abb"):
+def build_xlsx(projects, catalog, mode="abb", price_data=None):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    import precios
+
+    if price_data is None:
+        price_data = precios.load_prices()
+    price_items = (price_data or {}).get("items") or {}
+    has_prices = bool(price_items)
+    currency = (price_data or {}).get("currency") or "USD"
 
     detail, items = collect(projects, catalog, mode=mode)
     font, colors = RULES["font"], RULES["colors"]
@@ -95,7 +102,10 @@ def build_xlsx(projects, catalog, mode="abb"):
     wb = Workbook()
     ws = wb.active
     ws.title = "Equipamiento eléctrico"
-    ws.append(["N°", "Categoría", "Código", "Descripción", "Cantidad", "Unidad", "Circuitos", "Tableros", "Estado", "Clave"])
+    ws_headers = ["N°", "Categoría", "Código", "Descripción", "Cantidad", "Unidad", "Circuitos", "Tableros", "Estado", "Clave"]
+    if has_prices:
+        ws_headers += [f"Precio unit. ({currency})", f"Subtotal ({currency})"]
+    ws.append(ws_headers)
     ds = wb.create_sheet("Detalle por tablero")
     ds.append(["Clave", "Tablero", "Categoría", "Código", "Descripción", "Cantidad", "Unidad", "Circuitos", "Estado", "Fuente"])
     for d in detail:
@@ -104,30 +114,48 @@ def build_xlsx(projects, catalog, mode="abb"):
     last_detail = max(ds.max_row, 2)
     for i, (key, g) in enumerate(items, start=1):
         r = i + 1
-        ws.append([i, g["category"], g["code"], g["description"],
-                   f"=SUMIFS('Detalle por tablero'!$F$2:$F${last_detail},'Detalle por tablero'!$A$2:$A${last_detail},J{r})",
-                   g["unit"], ", ".join(g["circuits"]) or "—", ", ".join(g["boards"]), "; ".join(sorted(g["status"])), key])
+        row_vals = [i, g["category"], g["code"], g["description"],
+                    f"=SUMIFS('Detalle por tablero'!$F$2:$F${last_detail},'Detalle por tablero'!$A$2:$A${last_detail},J{r})",
+                    g["unit"], ", ".join(g["circuits"]) or "—", ", ".join(g["boards"]), "; ".join(sorted(g["status"])), key]
+        if has_prices:
+            p_entry = price_items.get(str(g["code"] or "").strip().upper())
+            unit_p = p_entry["price"] if p_entry else None
+            row_vals += [unit_p, f"=IF(ISNUMBER(K{r}),E{r}*K{r},0)"]
+        ws.append(row_vals)
     rows_main = ws.max_row - 1
+    if has_prices and rows_main > 0:
+        tot_r = ws.max_row + 1
+        ws.append(["", "", "", "TOTAL ESTIMADO", "", "", "", "", "", "", "", f"=SUM(L2:L{tot_r - 1})"])
 
-    def style(sheet, widths, qty_col, code_col, status_col, hidden):
+    def style(sheet, widths, qty_col, code_col, status_col, hidden, price_cols=()):
         for c in sheet[1]:
             c.font, c.fill, c.alignment, c.border = head, head_fill, Alignment(wrap_text=True, vertical="center"), box
         for row in sheet.iter_rows(min_row=2):
             for c in row:
                 c.font, c.alignment, c.border = normal, wrap, box
-            row[qty_col - 1].number_format, row[qty_col - 1].font = "0", bold
-            code, status = row[code_col - 1].value, str(row[status_col - 1].value or "")
-            fill = fills["missing"] if code == MISSING else fills["confirm"] if ("confirmar" in status or "CAMBIADO" in str(row[code_col].value)) else None
-            if fill:
+            is_total = str(row[3].value or "") == "TOTAL ESTIMADO"
+            if is_total:
                 for c in row:
-                    c.fill = fill
+                    c.font = bold
+            else:
+                row[qty_col - 1].number_format, row[qty_col - 1].font = "0", bold
+                code, status = row[code_col - 1].value, str(row[status_col - 1].value or "")
+                fill = fills["missing"] if code == MISSING else fills["confirm"] if ("confirmar" in status or "CAMBIADO" in str(row[code_col].value)) else None
+                if fill:
+                    for c in row:
+                        c.fill = fill
+            for pc in price_cols:
+                row[pc - 1].number_format = "#,##0.00"
+                if is_total:
+                    row[pc - 1].font = bold
         for i, w in enumerate(widths, start=1):
             sheet.column_dimensions[get_column_letter(i)].width = w
         sheet.column_dimensions[hidden].hidden = True
         sheet.freeze_panes = "A2"
         sheet.auto_filter.ref = sheet.dimensions
 
-    style(ws, [5, 18, 18, 60, 10, 8, 55, 30, 30, 10], 5, 3, 9, "J")
+    ws_widths = [5, 18, 18, 60, 10, 8, 55, 30, 30, 10] + ([16, 18] if has_prices else [])
+    style(ws, ws_widths, 5, 3, 9, "J", price_cols=(11, 12) if has_prices else ())
     style(ds, [10, 20, 18, 18, 70, 10, 8, 45, 28, 40], 6, 4, 9, "A")
 
     ps = wb.create_sheet("Placas de identificación")

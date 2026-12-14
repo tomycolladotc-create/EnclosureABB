@@ -170,15 +170,26 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/ducts":  # secciones estándar de canaleta (catálogo ABB) para dibujarlas a mano
             return self.send_data(200, load_accessory_catalog().get("wiringDucts", {}))
         if route == "/api/entrega/datos":  # campos del rótulo del PDF de entrega y lo último que se cargó
+            import rotulos
             rules = json.loads((ROOT / "datos" / "reglas_layout.json").read_text(encoding="utf-8"))["entregaPdf"]
             saved = FORMATS / "entrega.json"
-            data = {"fields": rules["fields"], "values": json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}}
+            data = {
+                "fields": rules["fields"],
+                "values": json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {},
+                "profiles": rotulos.list_profiles(),
+            }
             if (FORMATS / "formato.json").exists() and (FORMATS / "formato.dxf").exists():  # con formato cargado, su rótulo
                 from plano_unifilar import content_tags
                 meta = json.loads((FORMATS / "formato.json").read_text(encoding="utf-8"))
                 meta["contentTags"] = content_tags(meta.get("fields", []))
                 data["format"] = meta
             return self.send_data(200, data)
+        if route == "/api/rotulos":
+            import rotulos
+            return self.send_data(200, {"profiles": rotulos.list_profiles()})
+        if route == "/api/prices":
+            import precios
+            return self.send_data(200, precios.load_prices())
         if route == "/api/plano/formato":  # formato cargado la última vez, con los datos del rótulo que se usaron
             meta = FORMATS / "formato.json"
             if not meta.exists():
@@ -325,6 +336,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(422, {"error": str(exc)})
         if route in ("/api/bom", "/api/export-bom"):
             try:
+                import precios
                 project = json.loads(blob)
                 catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
                 query = parse_qs(urlparse(self.path).query)
@@ -333,7 +345,42 @@ class Handler(BaseHTTPRequestHandler):
                 issues = bom_issues(rows, project)
                 if route == "/api/export-bom":
                     return self.send_data(200, to_csv(rows, issues), "text/csv")
-                return self.send_data(200, {"rows": rows, "issues": issues, "mode": mode})
+                priced_rows, pricing = precios.apply_prices_to_bom(rows)
+                return self.send_data(200, {"rows": priced_rows, "issues": issues, "mode": mode, "pricing": pricing})
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/rotulos":
+            try:
+                import rotulos
+                req = json.loads(blob)
+                saved = rotulos.save_profile(req.get("name", ""), req.get("values") or {}, req.get("revs") or [])
+                return self.send_data(200, {"profile": saved, "profiles": rotulos.list_profiles()})
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/prices/import":
+            try:
+                import precios
+                filename = self.headers.get("X-Filename") or "precios.csv"
+                query = parse_qs(urlparse(self.path).query)
+                currency = (query.get("currency") or ["USD"])[0]
+                res = precios.import_prices_bytes(blob, filename=filename, default_currency=currency)
+                return self.send_data(200, res)
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/compare-layouts":
+            try:
+                import precios
+                project = json.loads(blob)
+                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                return self.send_data(200, precios.compare_layouts(project, catalog))
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/thermal":
+            try:
+                import termico
+                project = json.loads(blob)
+                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                return self.send_data(200, termico.analyze_thermal(project, catalog))
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(422, {"error": str(exc)})
         if route == "/api/revision":
@@ -499,7 +546,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_data(404, {"error": "Ruta inexistente"})
 
     def do_DELETE(self):
-        route = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        route = parsed.path
+        if route == "/api/rotulos":
+            import rotulos
+            pid = (parse_qs(parsed.query).get("id") or [""])[0]
+            deleted = rotulos.delete_profile(pid)
+            return self.send_data(200 if deleted else 404, {"deleted": deleted, "profiles": rotulos.list_profiles()})
+        if route == "/api/prices":
+            import precios
+            return self.send_data(200, {"cleared": True, "data": precios.clear_prices()})
         if route != "/api/project":
             return self.send_data(404, {"error": "Ruta inexistente"})
         try:
