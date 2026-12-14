@@ -174,6 +174,30 @@ def build_xlsx(projects, catalog, mode="abb", price_data=None):
     ps.freeze_panes = "A2"
     ps.auto_filter.ref = ps.dimensions
 
+    # Hoja opcional «Planilla de borneras» si algún tablero tiene bornera de salida habilitada
+    term_rows = []
+    for board_name, proj in projects.items():
+        if (proj.get("terminalBlock") or {}).get("enabled"):
+            import borneras
+            sched = borneras.build_terminal_schedule(proj, catalog)
+            for tr in sched.get("rows", []):
+                term_rows.append([board_name, tr["terminalNo"], tr["circuit"], tr["deviceTag"], tr["pole"],
+                                  tr["cable"], tr["sectionMm2"], tr["terminalModel"], tr["orderCode"], tr["destination"]])
+    if term_rows:
+        bs = wb.create_sheet("Planilla de borneras")
+        bs.append(["Tablero", "Borne", "Circuito", "Equipo", "Polo", "Cable", "Sección (mm²)", "Borne ABB", "Código", "Destino"])
+        for row in term_rows:
+            bs.append(row)
+        for c in bs[1]:
+            c.font, c.fill, c.alignment, c.border = head, head_fill, Alignment(wrap_text=True, vertical="center"), box
+        for row in bs.iter_rows(min_row=2):
+            for c in row:
+                c.font, c.alignment, c.border = normal, wrap, box
+        for i, w in enumerate([18, 10, 14, 10, 8, 22, 14, 14, 20, 34], start=1):
+            bs.column_dimensions[get_column_letter(i)].width = w
+        bs.freeze_panes = "A2"
+        bs.auto_filter.ref = bs.dimensions
+
     ns = wb.create_sheet("Notas", 0)
     missing = sum(1 for _, g in items if g["code"] == MISSING)
     generic = sum(1 for _, g in items if not g["code"])

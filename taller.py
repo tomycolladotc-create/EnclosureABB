@@ -28,13 +28,29 @@ def _spec(project, catalog):
 
 
 def door_holes(project, catalog, accessories):
-    """Perforaciones a hacer en la puerta: [{n, x, y, d, uso}] (x desde el borde izquierdo, y desde el borde superior)."""
+    """Perforaciones y calados a hacer en la puerta: [{n, x, y, d, cutoutType, w, h, uso}] (x desde borde izq., y desde borde sup.)."""
     f = door_features(project, _spec(project, catalog).get("structure"), project["enclosure"]["externalBody"])
     pilot = next(iter(accessories.get("pilotLights", [])), {})
     holes = []
     for light in f["lights"]:
         holes.append({"x": round(light["x"], 1), "y": round(light["y"], 1), "d": pilot.get("agujeroMm", light["cutR"] * 2),
+                      "cutoutType": "circle",
                       "uso": f"Luz piloto {pilot.get('tipo', '')} fase {light['label']}".strip()})
+    if project.get("doorElements"):
+        try:
+            import puerta
+            for el in puerta.resolve_door_elements(project):
+                # doorElements guarda y desde abajo; taller usa y desde el borde superior de la puerta
+                y_top = round(f["h"] - el["y"], 1)
+                if el["cutoutType"] == "rect":
+                    holes.append({"x": round(el["x"], 1), "y": y_top, "d": None, "cutoutType": "rect",
+                                  "w": el["cutoutW"], "h": el["cutoutH"],
+                                  "uso": f"{el['label']}{(' · ' + el['text']) if el.get('text') else ''}"})
+                else:
+                    holes.append({"x": round(el["x"], 1), "y": y_top, "d": el["cutoutD"], "cutoutType": "circle",
+                                  "uso": f"{el['label']}{(' · ' + el['text']) if el.get('text') else ''}"})
+        except Exception:
+            pass
     for k, h in enumerate(sorted(holes, key=lambda h: (h["y"], h["x"])), start=1):
         h["n"] = k
     return f, holes
@@ -103,10 +119,18 @@ def shop_doc(project, catalog, accessories, scale=1):
     rect(sg["x"] - sg["size"] * 0.08, sg["y"], sg["size"] * 1.16, sg["size"] * 1.23, "TALLER_PEGADO", dashed=True)
     for hole in holes:
         cx, cy = hole["x"], Y(hole["y"])
-        msp.add_circle((cx, cy), hole["d"] / 2, dxfattribs={"layer": "TALLER"})
-        msp.add_line((cx - hole["d"] * 0.8, cy), (cx + hole["d"] * 0.8, cy), dxfattribs={"layer": "TALLER_COTAS"})
-        msp.add_line((cx, cy - hole["d"] * 0.8), (cx, cy + hole["d"] * 0.8), dxfattribs={"layer": "TALLER_COTAS"})
-        text(str(hole["n"]), cx + hole["d"] * 0.75, cy + hole["d"] * 0.75, ts, "TALLER_COTAS")
+        if hole.get("cutoutType") == "rect":
+            rw, rh = hole["w"], hole["h"]
+            msp.add_lwpolyline([(cx - rw / 2, cy - rh / 2), (cx + rw / 2, cy - rh / 2),
+                                (cx + rw / 2, cy + rh / 2), (cx - rw / 2, cy + rh / 2)], close=True, dxfattribs={"layer": "TALLER"})
+            msp.add_line((cx - rw * 0.6, cy), (cx + rw * 0.6, cy), dxfattribs={"layer": "TALLER_COTAS"})
+            msp.add_line((cx, cy - rh * 0.6), (cx, cy + rh * 0.6), dxfattribs={"layer": "TALLER_COTAS"})
+            text(str(hole["n"]), cx + rw * 0.55, cy + rh * 0.55, ts, "TALLER_COTAS")
+        else:
+            msp.add_circle((cx, cy), hole["d"] / 2, dxfattribs={"layer": "TALLER"})
+            msp.add_line((cx - hole["d"] * 0.8, cy), (cx + hole["d"] * 0.8, cy), dxfattribs={"layer": "TALLER_COTAS"})
+            msp.add_line((cx, cy - hole["d"] * 0.8), (cx, cy + hole["d"] * 0.8), dxfattribs={"layer": "TALLER_COTAS"})
+            text(str(hole["n"]), cx + hole["d"] * 0.75, cy + hole["d"] * 0.75, ts, "TALLER_COTAS")
     # Cotas de posición desde el borde superior izquierdo (el borde de referencia del taller).
     xs = sorted({hole["x"] for hole in holes})
     ys = sorted({hole["y"] for hole in holes})
@@ -130,7 +154,12 @@ def shop_doc(project, catalog, accessories, scale=1):
     def _fmt(v):
         return f"{v:g}".replace(".", ",")
 
-    rows = [("N°", "X (mm)", "Y (mm)", "Ø (mm)", "Uso")] + [(str(hh["n"]), _fmt(hh["x"]), _fmt(hh["y"]), _fmt(hh["d"]), hh["uso"]) for hh in holes]
+    def _hole_dim(hh):
+        if hh.get("cutoutType") == "rect":
+            return f"{_fmt(hh['w'])}×{_fmt(hh['h'])}"
+        return _fmt(hh["d"])
+
+    rows = [("N°", "X (mm)", "Y (mm)", "Ø (mm)", "Uso")] + [(str(hh["n"]), _fmt(hh["x"]), _fmt(hh["y"]), _hole_dim(hh), hh["uso"]) for hh in holes]
     cols = [c * scale for c in (0, 12, 34, 56, 78)]
     for idx_r, row in enumerate(rows or []):
         for cx, value in zip(cols, row):

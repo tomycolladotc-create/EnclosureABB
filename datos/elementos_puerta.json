@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "_ayuda": "Catálogo de elementos montados en puerta (instrumentación, comando y señalización adicional) y paleta de colores para luces piloto (puerta.py).",
+  "defaultPilotColor": "rojo",
+  "layout": {
+    "marginMm": 30,
+    "defaultDoorWidthMm": 600,
+    "defaultDoorHeightMm": 800,
+    "defaultBandYRatio": 0.58,
+    "gapMm": 16,
+    "minRowStepMm": 40,
+    "gridStepMm": 10
+  },
+  "pilotColors": [
+    {
+      "id": "rojo",
+      "label": "Rojo",
+      "hex": "#d92d20",
+      "ringHex": "#991b1b"
+    },
+    {
+      "id": "verde",
+      "label": "Verde",
+      "hex": "#16a34a",
+      "ringHex": "#166534"
+    },
+    {
+      "id": "ambar",
+      "label": "Ámbar",
+      "hex": "#eab308",
+      "ringHex": "#a16207"
+    },
+    {
+      "id": "azul",
+      "label": "Azul",
+      "hex": "#2563eb",
+      "ringHex": "#1e40af"
+    },
+    {
+      "id": "blanco",
+      "label": "Blanco",
+      "hex": "#f8fafc",
+      "ringHex": "#94a3b8"
+    }
+  ],
+  "elements": [
+    {
+      "id": "multimedidor-96",
+      "label": "Analizador de redes / Multimedidor 96×96 mm",
+      "description": "Analizador de redes / Multimedidor 96×96 mm (ej. ABB M4M 20/30)",
+      "cutoutType": "rect",
+      "cutoutMm": [92, 92],
+      "frontMm": [96, 96],
+      "depthMm": 57,
+      "bomCategory": "Instrumentación",
+      "orderCode": "2CSG251141R4051",
+      "status": "a confirmar: elegir variante M4M según protocolo",
+      "source": "ABB M4M catalog 2CSC445001B0201"
+    },
+    {
+      "id": "voltimetro-72",
+      "label": "Voltímetro digital 72×72 mm",
+      "description": "Voltímetro digital 72×72 mm",
+      "cutoutType": "rect",
+      "cutoutMm": [68, 68],
+      "frontMm": [72, 72],
+      "depthMm": 50,
+      "bomCategory": "Instrumentación",
+      "orderCode": null,
+      "status": "genérico",
+      "source": "estándar DIN 72x72"
+    },
+    {
+      "id": "amperimetro-72",
+      "label": "Amperímetro digital 72×72 mm",
+      "description": "Amperímetro digital 72×72 mm",
+      "cutoutType": "rect",
+      "cutoutMm": [68, 68],
+      "frontMm": [72, 72],
+      "depthMm": 50,
+      "bomCategory": "Instrumentación",
+      "orderCode": null,
+      "status": "genérico",
+      "source": "estándar DIN 72x72"
+    },
+    {
+      "id": "selectora-22",
+      "label": "Llave selectora rotativa Ø 22 mm",
+      "description": "Llave selectora rotativa Ø 22 mm (ej. ABB C3SS1)",
+      "cutoutType": "circle",
+      "diameterMm": 22.5,
+      "frontDiameterMm": 30,
+      "depthMm": 42,
+      "bomCategory": "Comando",
+      "orderCode": null,
+      "status": "genérico",
+      "source": "estándar Ø 22,5 mm IEC 60947-5-1"
+    },
+    {
+      "id": "emergencia-22",
+      "label": "Parada de emergencia Ø 22 mm",
+      "description": "Pulsador golpe de puño Parada de Emergencia Ø 22 mm",
+      "cutoutType": "circle",
+      "diameterMm": 22.5,
+      "frontDiameterMm": 40,
+      "depthMm": 48,
+      "defaultColor": "rojo",
+      "bomCategory": "Comando",
+      "orderCode": null,
+      "status": "genérico",
+      "source": "estándar Ø 22,5 mm IEC 60947-5-1"
+    },
+    {
+      "id": "pulsador-22",
+      "label": "Pulsador rasante Ø 22 mm",
+      "description": "Pulsador rasante Ø 22 mm (Marcha / Parada / Reset)",
+      "cutoutType": "circle",
+      "diameterMm": 22.5,
+      "frontDiameterMm": 30,
+      "depthMm": 42,
+      "defaultColor": "verde",
+      "bomCategory": "Comando",
+      "orderCode": null,
+      "status": "genérico",
+      "source": "estándar Ø 22,5 mm IEC 60947-5-1"
+    },
+    {
+      "id": "piloto-22",
+      "label": "Luz piloto LED Ø 22 mm",
+      "description": "Luz piloto LED Ø 22 mm adicional",
+      "cutoutType": "circle",
+      "diameterMm": 22.5,
+      "frontDiameterMm": 30,
+      "depthMm": 42,
+      "defaultColor": "verde",
+      "bomCategory": "Señalización",
+      "orderCode": null,
+      "status": "genérico",
+      "source": "estándar Ø 22,5 mm IEC 60947-5-1"
+    }
+  ]
+}

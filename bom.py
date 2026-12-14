@@ -577,6 +577,28 @@ def build_bom(project, catalog, accessory_catalog=None, order_codes=None, mode="
                     item.get("unit", "u"), [], item.get("status", "genérico"), item.get("source", ""), generic=True)
         except Exception:
             pass
+
+    # 7) Elementos configurables en puerta cerrada (multimedidor, selectoras, pulsadores, pilotos extra)
+    if project.get("doorElements"):
+        try:
+            import puerta
+            for item in puerta.door_bom_items(project, generic=(mode == "generic")):
+                add(item["category"], item.get("code") or None, item["description"], item["quantity"],
+                    item.get("unit", "u"), item.get("tags", []), item.get("status", "genérico"),
+                    item.get("source", ""), generic=(mode == "generic" or not item.get("code")))
+        except Exception:
+            pass
+
+    # 8) Bornera de salida (si el usuario la habilitó en el tablero)
+    if (project.get("terminalBlock") or {}).get("enabled"):
+        try:
+            import borneras
+            for item in borneras.terminal_bom_items(project, catalog):
+                add(item["category"], item.get("code") or None, item["description"], item["quantity"],
+                    item.get("unit", "u"), item.get("tags", []), item.get("status", "verificado"),
+                    item.get("source", ""), generic=(mode == "generic"))
+        except Exception:
+            pass
     return rows
 
 

@@ -157,7 +157,10 @@
    "Bornera de tierra (PE)",
    "Barra de tierra (PE)",
    "Cable",
-   "Ventilación"
+   "Ventilación",
+   "Instrumentación",
+   "Comando",
+   "Bornera de salida"
   ],
   "exclude": [
    "Canaleta",

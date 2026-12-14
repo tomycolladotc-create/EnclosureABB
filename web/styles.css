@@ -139,3 +139,17 @@ table.plano-revs td{padding:2px 4px}table.plano-revs input{width:100%;margin:0;p
 .bom-pricing{margin:6px 0;padding:8px 10px;border-radius:8px;background:#f0f9ff;border:1px solid #bae6fd;font-size:12px;color:#0c4a6e;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bom-pricing[hidden]{display:none}
 .rotulo-profiles{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}.rotulo-profiles select{flex:1;min-width:160px}
 .duct-fill{font-size:12px;margin-top:6px;padding:5px 8px;border-radius:6px;background:#f8fafc;border:1px solid var(--line)}.duct-fill.over{background:#fef2f2;border-color:#fecaca;color:#991b1b;font-weight:600}
+
+/* P2/P3/P4: puerta, borneras, obras, diff revisiones, import tabla, regla y update badge */
+.update-badge{margin-left:8px;padding:3px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:600;text-decoration:none;border:1px solid #93c5fd}
+.import-alt{display:flex;align-items:center;gap:10px;margin:10px 0 14px;flex-wrap:wrap;font-size:12px}
+.obra-tree{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 14px}
+.obra-group{margin-bottom:10px}.obra-group h4{margin:0 0 6px;font-size:13px;color:var(--ink)}
+.obra-node{padding:4px 8px;border-left:2px solid #cbd5e1;margin:3px 0;font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.obra-warn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:6px 10px;border-radius:8px;font-size:12px;margin-top:6px}
+.door-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.zoom .icon.on{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
+.diff-box{margin:8px 0;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--line);font-size:12px;display:flex;flex-direction:column;gap:6px}.diff-box[hidden]{display:none}
+.diff-add{color:#166534}.diff-del{color:#991b1b}.diff-mod{color:#92400e}
+.tbl-sm{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.tbl-sm table{width:100%;border-collapse:collapse;font-size:12px}.tbl-sm th,.tbl-sm td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.tbl-sm th{background:#f8fafc;position:sticky;top:0}

@@ -268,7 +268,7 @@ def autolayout(project, catalog, rules=None, free_rails=False, exclude=(), only=
     candidates = sorted(catalog["enclosures"], key=lambda e: (e["externalBody"]["width"] * e["externalBody"]["height"], e["externalBody"]["depth"]))
     tried = []
     for enc in candidates:
-        if enc["id"] in exclude or (only and enc["id"] != only):
+        if enc["id"] in exclude or (only and enc["id"] != only) or (enc.get("manualOnly") and only != enc["id"]):
             continue
         if free_rails and enc.get("kdKit"):  # opción del usuario: riel GD de posición libre en vez de las filas fijas del kit KD
             enc = {**enc, "kdKit": None, "railOptions": enc["kdKit"].get("freeRailOptions", [])}

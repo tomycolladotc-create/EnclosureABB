@@ -7,7 +7,7 @@
 </head>
 <body>
 <header class="topbar">
-<button class="brand" data-go="projects">Topográficos ABB</button>
+<button class="brand" data-go="projects">Topográficos ABB</button><a id="updateBadge" class="update-badge" target="_blank" rel="noopener" hidden></a>
 <div id="crumb" class="crumb" hidden><strong id="projectName"></strong><span id="saveStatus" class="muted">Guardado</span></div>
 <div id="editorActions" class="actions" hidden>
 <button id="undo" class="icon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button>
@@ -16,6 +16,7 @@
 <div class="menu"><button id="normaChip" class="chip ok" aria-haspopup="true">Normativa ✓</button><div id="normaPanel" class="popover wide" hidden></div></div>
 <div class="menu"><button id="moreBtn" class="icon" title="Más opciones" aria-label="Más opciones">⋯</button>
 <div id="moreMenu" class="popover" hidden>
+<label>Obra / Carpeta<input id="projectObra" placeholder="Ej. Planta Norte" autocomplete="off"></label>
 <label>Gabinete<select id="enclosure"></select></label>
 <label class="menu-check" title="Evita que el armado automático cambie a un gabinete más grande sin tu permiso"><input type="checkbox" id="lockEnclosureToggle"> Fijar gabinete actual</label>
 <label title="Parte de cada riel DIN que queda libre para ampliaciones. Al cambiarla se rearma el tablero.">Reserva libre en rieles (%)<input id="reservePct" type="number" min="0" max="60" step="5" inputmode="numeric"></label><div id="reserveInfo" class="muted small"></div>
@@ -24,6 +25,8 @@
 <button id="compareLayoutsBtn" class="menu-item" title="Compara tamaño, reserva, temperatura y costo entre Kit KD y Riel libre">Comparar Kit KD vs Riel libre…</button>
 <button id="autoDucts" class="menu-item" hidden>Volver a canaletas automáticas</button>
 <label class="menu-check" title="Luces de presencia de tensión en la puerta, una por fase, con su portafusible 1P sobre el riel"><input type="checkbox" id="signalsToggle"> Testigos de fase en la puerta (con fusibles)</label>
+<label class="menu-check" title="Incluye bornes ABB SNK de salida y planilla de conexionado en el Excel"><input type="checkbox" id="terminalBlockToggle"> Bornera de salida (bornes + planilla)</label>
+<button id="showBornerasBtn" class="menu-item">Ver planilla de borneras…</button>
 <button id="importMore" class="menu-item">Importar otro unifilar (PDF)…</button>
 <hr><button id="openJson" class="menu-item">Abrir proyecto (JSON)…</button><button id="exportJson" class="menu-item">Guardar copia (JSON)</button>
 </div></div>
@@ -35,7 +38,9 @@
 <main id="screen-projects" class="screen"><div class="page">
 <h1>Tableros</h1>
 <label class="drop" id="dropPdf"><span class="drop-title">Arrastrá o elegí el PDF del unifilar</span><span class="muted">Un tablero o un informe completo de ABB e-Design DOC (varios tableros a la vez). Cada tablero se arma solo, dentro de normativa.</span><span class="primary btn">Elegir PDF</span><input id="pdfNew" type="file" accept="application/pdf" hidden></label>
-<div id="projectFilterRow" class="filter-row" hidden><input id="projectSearch" type="search" placeholder="Buscar tablero por nombre o gabinete…" aria-label="Buscar tablero"><select id="projectSort" aria-label="Ordenar tableros"><option value="recent">Más recientes</option><option value="alpha">Nombre (A–Z)</option></select><span id="projectTotal" class="muted"></span></div>
+<div class="import-alt"><label class="secondary filebtn button" title="Importá una planilla Excel o CSV con circuitos (sin pasar por e-Design)">Importar tabla Excel/CSV…<input id="tableImportFile" type="file" accept=".csv,.xlsx" hidden></label><a href="/api/import-table/template" download="plantilla_circuitos.csv" class="link-btn">Descargar plantilla CSV</a><button type="button" id="toggleObraTreeBtn" class="secondary">Árbol de obra</button></div>
+<div id="obraTreeBox" class="obra-tree" hidden></div>
+<div id="projectFilterRow" class="filter-row" hidden><input id="projectSearch" type="search" placeholder="Buscar tablero por nombre o gabinete…" aria-label="Buscar tablero"><select id="projectObraFilter" aria-label="Filtrar por obra"><option value="">Todas las obras</option></select><select id="projectSort" aria-label="Ordenar tableros"><option value="recent">Más recientes</option><option value="alpha">Nombre (A–Z)</option></select><span id="projectTotal" class="muted"></span></div>
 <div id="projectCards" class="cards"></div>
 <form id="newForm" class="newform"><input id="newProjectName" placeholder="Nuevo tablero vacío: nombre" aria-label="Nombre"><select id="newProjectEnclosure" aria-label="Gabinete"></select><button id="newProject" class="secondary" type="submit">Crear</button></form>
 </div></main>
@@ -59,8 +64,8 @@
 <div id="catalogList" class="items cat-list"></div>
 </div>
 </aside>
-<section class="canvas"><div class="canvas-bar"><div class="viewtoggle" role="group" aria-label="Vista"><button id="viewInt" class="on">Interior</button><button id="viewDoor">Puerta cerrada</button></div><div class="menu sig-wrap"><button type="button" id="signalsBtn" class="sig-btn" aria-haspopup="true" title="Agregar o quitar luces testigo de tensión en la tapa y sus portafusibles + fusibles 10×38 en el riel"><span class="sig-dot" aria-hidden="true"></span><span id="signalsBtnLabel">Testigos: No</span></button><div id="signalsPop" class="popover sig-pop" hidden><div class="sig-pop-head"><strong>Testigos de tensión en tapa</strong><span class="muted">Agrega las luces piloto Ø 22 mm en la puerta y los portafusibles E 91/32 + fusibles 10×38 gG en el riel DIN.</span></div><button type="button" class="sig-opt" data-sig="none"><strong>Sin testigos</strong><small>Quita las luces en tapa y sus portafusibles/fusibles</small></button><button type="button" class="sig-opt" data-sig="3"><strong>Trifásico (R-S-T)</strong><small>3 luces piloto en tapa + 3 portafusibles E 91/32 y 3 fusibles 1 A</small></button><button type="button" class="sig-opt" data-sig="2"><strong>Monofásico (R)</strong><small>1 luz piloto en tapa + 1 portafusible E 91/32 y 1 fusible 1 A</small></button></div></div><div class="menu therm-wrap"><button type="button" id="thermalBtn" class="therm-btn" aria-haspopup="true" title="Cálculo de disipación térmica según IEC 61439-1 / IEC TR 60890"><span id="thermalBtnLabel">Térmico: —</span></button><div id="thermalPop" class="popover therm-pop" hidden><strong>Disipación térmica (IEC 61439)</strong><div id="thermalKpis" class="therm-grid"></div><label>Montaje del gabinete<select id="thermalMounting"><option value="wall_surface">Adosado a pared</option><option value="wall_flush">Embutido en pared</option><option value="floor_wall">De piso contra pared</option><option value="floor_free">De piso aislado</option></select></label><label>Temperatura ambiente (°C)<input id="thermalAmbient" type="number" min="10" max="55" step="1" value="35"></label><label class="check"><input type="checkbox" id="thermalVent"> Incluir ventilación forzada (rejilla + filtro + ventilador + termostato)</label><div id="thermalNote" class="muted small"></div></div></div></div><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 2450"></svg>
-<div class="zoom"><button id="fit" class="icon" title="Ver tablero completo">⤢</button><button id="focus" class="icon" title="Acercar a los equipos">◎</button><button id="zoomOut" class="icon" aria-label="Alejar">−</button><span id="zoomLabel" class="muted">100%</span><button id="zoomIn" class="icon" aria-label="Acercar">＋</button></div>
+<section class="canvas"><div class="canvas-bar"><div class="viewtoggle" role="group" aria-label="Vista"><button id="viewInt" class="on">Interior</button><button id="viewDoor">Puerta cerrada</button></div><div class="menu sig-wrap"><button type="button" id="signalsBtn" class="sig-btn" aria-haspopup="true" title="Agregar o quitar luces testigo de tensión en la tapa y sus portafusibles + fusibles 10×38 en el riel"><span class="sig-dot" aria-hidden="true"></span><span id="signalsBtnLabel">Testigos: No</span></button><div id="signalsPop" class="popover sig-pop" hidden><div class="sig-pop-head"><strong>Testigos de tensión en tapa</strong><span class="muted">Agrega las luces piloto Ø 22 mm en la puerta y los portafusibles E 91/32 + fusibles 10×38 gG en el riel DIN.</span></div><button type="button" class="sig-opt" data-sig="none"><strong>Sin testigos</strong><small>Quita las luces en tapa y sus portafusibles/fusibles</small></button><button type="button" class="sig-opt" data-sig="3"><strong>Trifásico (R-S-T)</strong><small>3 luces piloto en tapa + 3 portafusibles E 91/32 y 3 fusibles 1 A</small></button><button type="button" class="sig-opt" data-sig="2"><strong>Monofásico (R)</strong><small>1 luz piloto en tapa + 1 portafusible E 91/32 y 1 fusible 1 A</small></button><label style="margin-top:6px;font-size:12px">Color de las luces piloto<select id="pilotColorSel"><option value="rojo">Rojo (estándar)</option><option value="verde">Verde</option><option value="ambar">Ámbar</option><option value="azul">Azul</option><option value="blanco">Blanco</option></select></label></div></div><button type="button" id="addDoorElBtn" class="door-btn" hidden title="Agregar multimedidor, selectora, parada de emergencia o pulsador en la puerta">＋ En puerta</button><div class="menu therm-wrap"><button type="button" id="thermalBtn" class="therm-btn" aria-haspopup="true" title="Cálculo de disipación térmica según IEC 61439-1 / IEC TR 60890"><span id="thermalBtnLabel">Térmico: —</span></button><div id="thermalPop" class="popover therm-pop" hidden><strong>Disipación térmica (IEC 61439)</strong><div id="thermalKpis" class="therm-grid"></div><label>Montaje del gabinete<select id="thermalMounting"><option value="wall_surface">Adosado a pared</option><option value="wall_flush">Embutido en pared</option><option value="floor_wall">De piso contra pared</option><option value="floor_free">De piso aislado</option></select></label><label>Temperatura ambiente (°C)<input id="thermalAmbient" type="number" min="10" max="55" step="1" value="35"></label><label class="check"><input type="checkbox" id="thermalVent"> Incluir ventilación forzada (rejilla + filtro + ventilador + termostato)</label><div id="thermalNote" class="muted small"></div></div></div></div><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 2450"></svg>
+<div class="zoom"><button id="measureBtn" class="icon" title="Regla de medición en mm (clic en dos puntos)">📏</button><button id="fit" class="icon" title="Ver tablero completo">⤢</button><button id="focus" class="icon" title="Acercar a los equipos">◎</button><button id="zoomOut" class="icon" aria-label="Alejar">−</button><span id="zoomLabel" class="muted">100%</span><button id="zoomIn" class="icon" aria-label="Acercar">＋</button></div>
 <div id="editor" class="card" hidden><div class="card-head"><strong id="selName"></strong><span id="selTag" class="muted"></span></div>
 <label>Circuito<input id="circuit" placeholder="ej. TS-4.2"></label><label>Descripción de carga<input id="description" placeholder="ej. Equipo rooftop, Tomas…" autocomplete="off"></label><label>Modelo<input id="model"></label><label>Código ABB (para la lista de materiales)<input id="orderCode" placeholder="ej. 1SDA067415R1" autocomplete="off"></label>
 <div id="selInfo" class="muted"></div><div class="row"><button id="duplicate" class="secondary" title="Otro igual con el siguiente circuito">Duplicar</button><button id="remove" class="danger">Eliminar</button></div></div>
@@ -100,12 +105,12 @@
 
 <main id="screen-export" class="screen"><div class="page narrow">
 <div class="page-head"><div><h1>Exportar <span id="exportProjectName"></span></h1><p id="exportSummary" class="muted"></p></div><button class="secondary" data-go="editor">Volver</button></div>
-<div class="formats"><button id="exportDxf" class="format main"><strong>DXF</strong><span>AutoCAD · bloques, capas y atributos</span></button><button id="exportPdf" class="format"><strong>PDF</strong><span>Imprimir o enviar</span></button><button id="exportPng" class="format"><strong>PNG</strong><span>Imagen frontal</span></button><button id="exportSvg" class="format"><strong>SVG</strong><span>Vectorial editable</span></button><button id="exportPlano" class="format"><strong>Plano de fabricación</strong><span>Tu formato · unifilar + topográfico</span></button><button id="exportEquip" class="format"><strong>Excel de equipamiento</strong><span>Códigos, cantidades, circuitos y tableros</span></button><button id="exportEntrega" class="format"><strong>PDF de entrega</strong><span>Carátula, índice, tableros y lista, con rótulo</span></button></div>
+<div class="formats"><button id="exportDxf" class="format main"><strong>DXF</strong><span>AutoCAD · bloques, capas y atributos</span></button><button id="exportPdf" class="format"><strong>PDF</strong><span>Imprimir o enviar</span></button><button id="exportPng" class="format"><strong>PNG</strong><span>Imagen frontal</span></button><button id="exportSvg" class="format"><strong>SVG</strong><span>Vectorial editable</span></button><button id="exportPlano" class="format"><strong>Plano de fabricación</strong><span>Tu formato · unifilar + topográfico</span></button><button id="exportEquip" class="format"><strong>Excel de equipamiento</strong><span>Códigos, cantidades, circuitos y tableros</span></button><button id="exportEntrega" class="format"><strong>PDF de entrega</strong><span>Carátula, índice, tableros y lista, con rótulo</span></button><button id="exportEtiquetas" class="format"><strong>Etiquetas y marcadores</strong><span>PDF 1:1 para imprimir + CSV grabadora</span></button><button id="exportChecklist" class="format"><strong>Acta normativa (PDF)</strong><span>Checklist AEA 90364 / IEC 61439</span></button></div>
 <div class="exportview"><span>Vista para PDF, PNG y SVG</span><div class="viewtoggle inline" role="group" aria-label="Vista a exportar"><button id="expInt" class="on">Interior</button><button id="expDoor">Puerta cerrada</button></div><small class="muted">El DXF lleva las dos vistas, una al lado de la otra.</small></div>
 <div id="exportWarning" class="note"></div>
 <div id="exportChecks" class="export-checks" hidden><div id="exportGeoChk" class="export-chk"></div><div id="exportElecChk" class="export-chk"></div></div>
 <details class="fold"><summary>Lista de materiales <span id="bomCount" class="muted"></span></summary><div class="fold-body"><div id="bomIssues"></div><div id="bomPricing" class="bom-pricing" hidden><span id="bomPricingText"></span><button type="button" id="clearPrices" class="secondary">Quitar precios</button></div><div class="bom-bar"><div class="viewtoggle inline" role="group" aria-label="Tipo de lista de materiales"><button type="button" id="bomAbb" class="on">ABB</button><button type="button" id="bomGeneric">Genérica</button></div><label class="secondary filebtn button" title="Importá tu lista de precios en CSV o Excel (código ABB → precio). Se guarda sólo en tu PC.">Cargar precios (CSV/Excel)…<input type="file" id="pricesFile" accept=".csv,.xlsx" hidden></label><button id="exportBom" class="secondary">Descargar CSV</button></div><div class="tbl"><table><thead><tr id="bomHead"><th>Categoría</th><th>Código</th><th>Descripción</th><th>Cant.</th><th>Unidad</th><th>Estado</th></tr></thead><tbody id="bomTable"></tbody></table></div></div></details>
-<details class="fold"><summary>Revisiones <span class="muted">· actual: <b id="currentRevision">sin emitir</b></span></summary><div class="fold-body"><label>Descripción<input id="revisionDescription" placeholder="Ej. Emisión inicial"></label><label>Responsable<input id="revisionAuthor" placeholder="Nombre"></label><button id="addRevision" class="secondary">Emitir revisión</button><div id="revisionList"></div></div></details>
+<details class="fold"><summary>Revisiones <span class="muted">· actual: <b id="currentRevision">sin emitir</b></span></summary><div class="fold-body"><label>Descripción<input id="revisionDescription" placeholder="Ej. Emisión inicial"></label><label>Responsable<input id="revisionAuthor" placeholder="Nombre"></label><div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:8px"><button id="addRevision" class="secondary">Emitir revisión</button><button type="button" id="revDiffBtn" class="secondary">Ver cambios desde última rev.</button></div><div id="revDiffBox" class="diff-box" hidden></div><div id="revisionList"></div></div></details>
 <span id="summaryEnclosure" hidden></span><span id="summaryDevices" hidden></span><span id="summaryRails" hidden></span>
 </div></main>
 <div id="planoPanel" class="modal" hidden><form class="modal-box wide" id="planoForm"><h2>Plano de fabricación</h2><p class="muted">En cada hoja de tu formato: tu unifilar y, al lado, el topográfico con la puerta abierta y cerrada. Completá el rótulo antes de generar.</p>
@@ -133,6 +138,8 @@
 <div id="multiPdfResult" class="multi-result" hidden></div>
 <div class="row"><button type="button" id="multiCancel" class="secondary">Cerrar</button><button id="multiGo" class="primary" type="submit">Importar y armar tableros</button></div></form></div>
 <div id="comparePanel" class="modal" hidden><div class="modal-box wide"><h2>Comparar alternativas: Kit KD vs Riel libre (GD)</h2><p id="compareIntro" class="muted">Evaluando armado con filas fijas (kit KD) frente a riel DIN de posición libre (GD)…</p><div id="compareGrid" class="compare-grid"></div><div class="row"><button type="button" id="compareClose" class="secondary">Cerrar</button></div></div></div>
+<div id="doorElPanel" class="modal" hidden><form class="modal-box" id="doorElForm"><h2>Agregar elemento en puerta cerrada</h2><p class="muted">Se dibuja en la puerta, se incluye en el plano de calado de taller y se suma a la lista de materiales.</p><label>Tipo de elemento<select id="doorElType"></select></label><label>Leyenda / texto (opcional)<input id="doorElText" placeholder="Ej. MULTIMEDIDOR, PARADA EMERGENCIA…" autocomplete="off"></label><label>Color (para pilotos/pulsadores)<select id="doorElColor"><option value="rojo">Rojo</option><option value="verde">Verde</option><option value="ambar">Ámbar</option><option value="azul">Azul</option><option value="blanco">Blanco</option></select></label><div class="row"><button type="button" id="doorElCancel" class="secondary">Cancelar</button><button type="submit" class="primary">Agregar a la puerta</button></div></form></div>
+<div id="bornerasPanel" class="modal" hidden><div class="modal-box wide"><h2>Planilla de borneras de salida</h2><p id="bornerasSummary" class="muted"></p><div class="tbl-sm"><table><thead><tr><th>Borne</th><th>Circuito</th><th>Equipo</th><th>Polo</th><th>Cable</th><th>Sección</th><th>Borne ABB</th><th>Destino</th></tr></thead><tbody id="bornerasBody"></tbody></table></div><div class="row"><button type="button" id="bornerasClose" class="secondary">Cerrar</button></div></div></div>
 <div id="message" class="toast" role="status"></div>
 <script>
 let ducts={sections:[]},selDuct=null,project,catalog,fronts,appearances,projectList=[],selected=null,history=[],future=[],drag=null,pan=null,view=null;
@@ -229,10 +236,18 @@ function updateExportSummary(){
 }
 function renderProjectCards(){
  const q=($('projectSearch')?.value||'').trim().toLowerCase();
- let shown=q?projectList.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.enclosure||'').toLowerCase().includes(q)):[...projectList];
+ if($('projectObraFilter')){
+  const cur=$('projectObraFilter').value;
+  const obras=[...new Set(projectList.map(p=>p.obra||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('projectObraFilter').innerHTML='<option value="">Todas las obras</option>'+obras.map(o=>`<option value="${esc(o)}" ${o===cur?'selected':''}>${esc(o)}</option>`).join('');
+  $('projectObraFilter').hidden=!obras.length;
+  $('projectObraFilter').onchange=renderProjectCards;
+ }
+ const ob=$('projectObraFilter')?.value||'';
+ let shown=projectList.filter(p=>(!ob||(p.obra||'')===ob)&&(!q||(p.name||'').toLowerCase().includes(q)||(p.enclosure||'').toLowerCase().includes(q)||(p.obra||'').toLowerCase().includes(q)));
  if($('projectSort')?.value==='alpha')shown.sort((a,b)=>(a.name||'').localeCompare(b.name||'','es',{numeric:true}));
- if($('projectFilterRow')){$('projectFilterRow').hidden=projectList.length<=6;$('projectTotal').textContent=q?`${shown.length} de ${projectList.length} tableros`:`${projectList.length} tableros`}
- $('projectCards').innerHTML=shown.map(p=>`<article class="card-p ${p.id===projectId?'current':''}"><h3>${esc(p.name)}</h3><span class="muted">${p.devices} equipo${p.devices===1?'':'s'}${p.enclosure?' · '+esc((catalog?.enclosures.find(e=>e.id===p.enclosure)?.label||p.enclosure).split('·')[0].trim()):''}${p.modified?' · '+new Date(p.modified).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><div class="acts"><button class="primary grow" data-open="${esc(p.id)}">Abrir</button><button class="secondary" data-dup="${esc(p.id)}">Duplicar</button>${p.id==='ts4'?'':`<button class="danger" data-del="${esc(p.id)}">Borrar</button>`}</div></article>`).join('');
+ if($('projectFilterRow')){$('projectFilterRow').hidden=projectList.length<=6&&!ob;$('projectTotal').textContent=(q||ob)?`${shown.length} de ${projectList.length} tableros`:`${projectList.length} tableros`}
+ $('projectCards').innerHTML=shown.map(p=>`<article class="card-p ${p.id===projectId?'current':''}"><h3>${esc(p.name)}</h3><span class="muted">${p.obra?esc(p.obra)+' · ':''}${p.devices} equipo${p.devices===1?'':'s'}${p.enclosure?' · '+esc((catalog?.enclosures.find(e=>e.id===p.enclosure)?.label||p.enclosure).split('·')[0].trim()):''}${p.modified?' · '+new Date(p.modified).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><div class="acts"><button class="primary grow" data-open="${esc(p.id)}">Abrir</button><button class="secondary" data-dup="${esc(p.id)}">Duplicar</button>${p.id==='ts4'?'':`<button class="danger" data-del="${esc(p.id)}">Borrar</button>`}</div></article>`).join('');
  $('projectCards').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open===projectId)return showScreen('editor');location.href='?id='+encodeURIComponent(b.dataset.open)+'#editor'});
  $('projectCards').querySelectorAll('[data-dup]').forEach(b=>b.onclick=async()=>{const name=(prompt('Nombre de la copia')||'').trim();if(!name)return;const r=await fetch('/api/project-duplicate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sourceId:b.dataset.dup,name})});const data=await r.json();if(!r.ok)return notice(data.error);location.href='?id='+encodeURIComponent(data.id)+'#editor'});
  $('projectCards').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Borrar definitivamente este tablero?'))return;const r=await fetch('/api/project?id='+encodeURIComponent(b.dataset.del),{method:'DELETE'});const data=await r.json();if(!r.ok)return notice(data.error);if(b.dataset.del===projectId){location.search='?id=ts4'}else{projectList=projectList.filter(p=>p.id!==b.dataset.del);renderProjectCards()}});
@@ -415,23 +430,36 @@ const screw=(x,y,r=6)=>`<g style="pointer-events:none"><circle cx="${x}" cy="${y
 // Herrajes de la puerta (vista con puerta retirada): cerraduras en las posiciones del catálogo (F desde el borde); bisagras esquemáticas del lado izquierdo.
 // Vista con la puerta cerrada: puerta ciega RAL 7035, cerraduras y bisagras del catálogo, placa grabada con la nomenclatura del tablero,
 // luces testigo del unifilar (agujero 22 mm, frente 30 mm del catálogo) con su letra grabada y cartel de riesgo eléctrico.
-let doorView=false;
+let doorView=false,doorCatalog={elements:[],pilotColors:[]};
 function doorSvg(w,h){const st=encSpec()?.structure,col=st?.colors?.enclosure?.hex||'#cbd0cc',L=st?.locks,locks=!L?[h/2]:L.count===1?[h/2]:[L.F,h-L.F],ph=project.enclosure.plinthHeight||0,H=h-ph;
  const name=(project.project||'TABLERO').toUpperCase(),pw=Math.min(w*0.62,280),phh=Math.max(26,Math.min(56,H*0.07)),px=(w-pw)/2,py=Math.max(40,H*0.09),fs=Math.min(phh*0.55,pw*0.88/Math.max(name.length,1)/0.75); /* Arial Bold mayúsculas ~0,75 (igual que cad_export) */
  const lights=(project.signals?.pilotLights)||[],pitch=48,ly=py+phh+Math.max(55,H*0.07),lx0=w/2-(lights.length-1)*pitch/2;
- const lens={rojo:['#ff6b5e','#c0170c'],verde:['#7fe08a','#1d8a35'],amarillo:['#ffe36b','#c99a00']},lc=lens.rojo;
- const lightSvg=lights.map((l,i)=>{const cx=lx0+i*pitch;return `<circle cx="${cx}" cy="${ly}" r="16.5" fill="#000" opacity=".18" transform="translate(1.5 2)"/><circle cx="${cx}" cy="${ly}" r="15" fill="#3a4046" stroke="#22272b" stroke-width="1"/><circle cx="${cx}" cy="${ly}" r="11.5" fill="url(#gLens)"/><ellipse cx="${cx-3.5}" cy="${ly-4}" rx="4.5" ry="3" fill="#fff" opacity=".55"/><text x="${cx}" y="${ly+31}" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial" fill="#2a3036">${esc(l.label)}</text>`}).join('');
+ const lensColors={rojo:'#d92d20',verde:'#16a34a',ambar:'#eab308',azul:'#2563eb',blanco:'#f1f5f9'};
+ const pCol=lensColors[project.signals?.pilotColor||'rojo']||'#d92d20';
+ const lightSvg=lights.map((l,i)=>{const cx=lx0+i*pitch,cname=l.color||project.signals?.pilotColor||'rojo',lc=cname==='rojo'?'url(#gLens)':(lensColors[cname]||pCol);return `<circle cx="${cx}" cy="${ly}" r="16.5" fill="#000" opacity=".18" transform="translate(1.5 2)"/><circle cx="${cx}" cy="${ly}" r="15" fill="#3a4046" stroke="#22272b" stroke-width="1"/><circle cx="${cx}" cy="${ly}" r="11.5" fill="${lc}"/><ellipse cx="${cx-3.5}" cy="${ly-4}" rx="4.5" ry="3" fill="#fff" opacity=".55"/><text x="${cx}" y="${ly+31}" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial" fill="#2a3036">${esc(l.label)}</text>`}).join('');
  const lightsTitle=lights.length?`<text x="${w/2}" y="${ly-26}" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="1" font-family="Arial" fill="#2a3036">PRESENCIA DE TENSIÓN</text>`:'';
  const ty=(lights.length?ly+60:py+phh+50),ts=Math.max(36,Math.min(w*0.26,130,(H-24-ty)/1.25)),tx=w/2,tri=`<g transform="translate(${tx-ts/2} ${ty})"><path d="M${ts/2} 0L${ts} ${ts*0.87}H0Z" fill="#ffd400" stroke="#111" stroke-width="${ts*0.045}" stroke-linejoin="round"/><path d="M${ts*0.54} ${ts*0.22}L${ts*0.4} ${ts*0.52}H${ts*0.52}L${ts*0.44} ${ts*0.76}L${ts*0.64} ${ts*0.44}H${ts*0.52}L${ts*0.6} ${ts*0.22}Z" fill="#111"/>
   <rect x="${-ts*0.08}" y="${ts*0.95}" width="${ts*1.16}" height="${ts*0.28}" rx="2" fill="#ffd400" stroke="#111" stroke-width="1.2"/><text x="${ts/2}" y="${ts*1.06}" text-anchor="middle" font-size="${ts*0.1}" font-weight="800" font-family="Arial" fill="#111">PELIGRO</text><text x="${ts/2}" y="${ts*1.18}" text-anchor="middle" font-size="${ts*0.1}" font-weight="800" font-family="Arial" fill="#111">RIESGO ELÉCTRICO</text></g>`;
  const lockSvg=locks.map(y=>`<circle cx="${w-34}" cy="${y}" r="15" fill="#4b545b" stroke="#262c30" stroke-width="1.2"/><circle cx="${w-34}" cy="${y}" r="9.5" fill="#2b3136"/><rect x="${w-37}" y="${y-7}" width="6" height="14" rx="1" fill="#0f1214"/>`).join('');
  const hinges=[H*.12,H*.88].map(y=>`<rect x="0" y="${y-22}" width="9" height="44" rx="3" fill="#9aa2a8" stroke="#4a535a" stroke-width="1.2"/>`).join('');
+ const customEls=(project.doorElements||[]).map((el,idx)=>{
+  const cx=Math.max(30,Math.min(w-30,Number(el.x)||w/2)),cy=Math.max(30,Math.min(H-30,H-(Number(el.y)||H*0.45)));
+  const spec=(doorCatalog.elements||[]).find(s=>s.id===el.catalogId)||{};
+  const ec=lensColors[el.color||spec.defaultColor||'rojo']||'#334155';
+  const lbl=el.text||el.label||spec.label||el.catalogId;
+  if(spec.cutoutType==='rect'){
+   const fw=(spec.frontMm||[96,96])[0],fh=(spec.frontMm||[96,96])[1];
+   return `<g class="door-el" data-door-idx="${idx}" style="cursor:pointer"><title>${esc(lbl)} (${fw}×${fh} mm) · clic para eliminar</title><rect x="${cx-fw/2}" y="${cy-fh/2}" width="${fw}" height="${fh}" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2"/><rect x="${cx-fw*0.38}" y="${cy-fh*0.34}" width="${fw*0.76}" height="${fh*0.48}" rx="2" fill="#0ea5e9" opacity=".82"/><text x="${cx}" y="${cy-fh*0.04}" text-anchor="middle" font-size="${Math.max(9,fw*0.13)}" font-family="monospace" font-weight="700" fill="#082f49">380 V</text><text x="${cx}" y="${cy+fh/2+15}" text-anchor="middle" font-size="11" font-weight="700" font-family="Arial" fill="#1e293b">${esc(lbl)}</text></g>`;
+  }
+  const r=(spec.frontDiameterMm||30)/2;
+  return `<g class="door-el" data-door-idx="${idx}" style="cursor:pointer"><title>${esc(lbl)} (Ø ${spec.diameterMm||22.5} mm) · clic para eliminar</title><circle cx="${cx}" cy="${cy}" r="${r+2}" fill="#334155" stroke="#0f172a" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${r*0.76}" fill="${ec}" stroke="#111" stroke-width=".8"/><text x="${cx}" y="${cy+r+15}" text-anchor="middle" font-size="11" font-weight="700" font-family="Arial" fill="#1e293b">${esc(lbl)}</text></g>`;
+ }).join('');
  return `<rect width="${w}" height="${H}" rx="4" fill="${col}" stroke="#172c43" stroke-width="6"/>${ph?`<rect y="${H}" width="${w}" height="${ph}" fill="#9aa3aa" stroke="#4a535a" stroke-width="2"/>`:''}
  <rect x="7" y="7" width="${w-14}" height="${H-14}" rx="3" fill="${col}" stroke="#8d969c" stroke-width="2"/><rect x="7" y="7" width="${w-14}" height="${H-14}" rx="3" fill="url(#gDoor)"/>
  <rect x="18" y="18" width="${w-36}" height="${H-36}" rx="2" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>${hinges}${lockSvg}
  <rect x="${px+1.5}" y="${py+2}" width="${pw}" height="${phh}" rx="3" fill="#000" opacity=".2"/><rect x="${px}" y="${py}" width="${pw}" height="${phh}" rx="3" fill="#1d2125" stroke="#0c0e10" stroke-width="1"/><rect x="${px+3}" y="${py+3}" width="${pw-6}" height="${phh-6}" rx="2" fill="none" stroke="#e9ecef" stroke-opacity=".5" stroke-width=".8"/>
  <text x="${w/2}" y="${py+phh/2+fs*0.36}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" letter-spacing="1.5" font-family="Arial" fill="#f2f4f6">${esc(name)}</text>
- ${lightsTitle}${lightSvg}${tri}`}
+ ${lightsTitle}${lightSvg}${tri}${customEls}`}
 function hardwareSvg(w,h){const st=encSpec()?.structure;if(!st?.locks||st.kind!=='monobloc')return '';const L=st.locks,ys=L.count===1?[h/2]:[L.F,h-L.F];
  return `<g style="pointer-events:none">`+ys.map(y=>`<rect x="${w-26}" y="${y-22}" width="20" height="44" rx="3" fill="#8e969c" stroke="#4a535a" stroke-width="1.5"/><circle cx="${w-16}" cy="${y}" r="6" fill="#2f363b"/>`).join('')+
  [h*.12,h*.88].map(y=>`<rect x="2" y="${y-18}" width="16" height="36" rx="3" fill="#a3abb1" stroke="#4a535a" stroke-width="1.3"/><line x1="2" y1="${y}" x2="18" y2="${y}" stroke="#4a535a" stroke-width="1.2"/>`).join('')+`</g>`}
@@ -1193,6 +1221,112 @@ const importPdf=async(file,fresh)=>{if(!file)return;notice('Leyendo PDF…');
  });
  document.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));
+ /* --- P2 / P3 / P4: puerta, borneras, etiquetas, obras, diff revisiones, regla, import tabla, checklist, updater --- */
+ fetch('/api/door-catalog').then(r=>r.ok?r.json():null).then(dc=>{
+  if(!dc)return;doorCatalog=dc;
+  if($('doorElType'))$('doorElType').innerHTML=(dc.elements||[]).map(el=>`<option value="${esc(el.id)}">${esc(el.label)}</option>`).join('');
+ }).catch(()=>{});
+ const origRender=render;
+ render=function(){
+  origRender();
+  if($('addDoorElBtn'))$('addDoorElBtn').hidden=!doorView;
+  if($('projectObra')&&document.activeElement!==$('projectObra'))$('projectObra').value=project?.obra||'';
+  if($('terminalBlockToggle'))$('terminalBlockToggle').checked=!!project?.terminalBlock?.enabled;
+  if($('pilotColorSel'))$('pilotColorSel').value=project?.signals?.pilotColor||'rojo';
+  $('board').querySelectorAll('.door-el').forEach(g=>{
+   g.onclick=ev=>{ev.stopPropagation();const idx=+g.dataset.doorIdx;if(!confirm('¿Quitar este elemento de la puerta?'))return;snapshot();project.doorElements.splice(idx,1);render();notice('Elemento quitado de la puerta.')};
+  });
+ };
+ if($('addDoorElBtn'))$('addDoorElBtn').onclick=()=>{$('doorElText').value='';$('doorElPanel').hidden=false};
+ if($('doorElCancel'))$('doorElCancel').onclick=()=>{$('doorElPanel').hidden=true};
+ if($('doorElForm'))$('doorElForm').onsubmit=ev=>{
+  ev.preventDefault();const cid=$('doorElType').value,text=$('doorElText').value.trim(),color=$('doorElColor').value;
+  const spec=(doorCatalog.elements||[]).find(x=>x.id===cid)||{};
+  const bw=project.enclosure.externalBody.width,bh=project.enclosure.externalBody.height;
+  const existing=(project.doorElements||[]).length;
+  snapshot();project.doorElements=project.doorElements||[];
+  project.doorElements.push({id:'de-'+Date.now(),catalogId:cid,label:spec.label||cid,text,color,x:Math.round(Math.min(bw-60,Math.max(60,bw*0.25+(existing%3)*120))),y:Math.round(Math.max(80,bh*0.35-Math.floor(existing/3)*110))});
+  $('doorElPanel').hidden=true;render();notice(`${spec.label||cid} agregado a la puerta (incluido en calado de taller y BOM).`);
+ };
+ if($('pilotColorSel'))$('pilotColorSel').onchange=()=>{
+  snapshot();project.signals=project.signals||{pilotLights:[]};project.signals.pilotColor=$('pilotColorSel').value;render();notice(`Color de testigos actualizado a ${$('pilotColorSel').value}.`);
+ };
+ if($('projectObra'))$('projectObra').onchange=()=>{snapshot();project.obra=$('projectObra').value.trim();markDirty();notice('Obra del tablero actualizada.')};
+ if($('terminalBlockToggle'))$('terminalBlockToggle').onchange=()=>{
+  snapshot();project.terminalBlock={enabled:$('terminalBlockToggle').checked};markDirty();loadBom();
+  notice($('terminalBlockToggle').checked?'Bornera de salida habilitada (se incluye en BOM y Excel).':'Bornera de salida deshabilitada.');
+ };
+ if($('showBornerasBtn'))$('showBornerasBtn').onclick=async()=>{
+  $('moreMenu').hidden=true;$('bornerasPanel').hidden=false;$('bornerasSummary').textContent='Calculando planilla de borneras…';$('bornerasBody').innerHTML='';
+  const r=await fetch('/api/borneras',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
+  const d=await r.json();if(!r.ok){$('bornerasSummary').textContent=d.error||'Error';return}
+  $('bornerasSummary').textContent=`${(d.rows||[]).length} borne(s) · ancho total estimado en riel: ${d.totalWidthMm||0} mm`;
+  $('bornerasBody').innerHTML=(d.rows||[]).map(row=>`<tr><td><strong>${esc(row.terminalNo)}</strong></td><td>${esc(row.circuit)}</td><td>${esc(row.deviceTag)}</td><td>${esc(row.pole)}</td><td>${esc(row.cable||'—')}</td><td>${row.sectionMm2} mm²</td><td>${esc(row.terminalModel)}</td><td>${esc(row.destination||'—')}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">No hay circuitos de salida.</td></tr>';
+ };
+ if($('bornerasClose'))$('bornerasClose').onclick=()=>{$('bornerasPanel').hidden=true};
+ if($('exportEtiquetas'))$('exportEtiquetas').onclick=async()=>{
+  const r=await fetch('/api/export/etiquetas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});
+  if(!r.ok)return notice((await r.json()).error);
+  download(filename('pdf').replace(/\.pdf$/,'_etiquetas.pdf'),await r.blob(),'application/pdf');
+  notice('PDF de etiquetas y marcadores generado (escala 1:1 mm).');
+ };
+ if($('exportChecklist'))$('exportChecklist').onclick=async()=>{
+  const r=await fetch('/api/checklist?format=pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
+  if(!r.ok)return notice((await r.json()).error);
+  download(filename('pdf').replace(/\.pdf$/,'_checklist_normativo.pdf'),await r.blob(),'application/pdf');
+  notice('Acta / Checklist normativo AEA 90364 / IEC 61439 generado.');
+ };
+ if($('revDiffBtn'))$('revDiffBtn').onclick=async()=>{
+  const r=await fetch('/api/revision/diff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
+  const d=await r.json();if(!r.ok)return notice(d.error);
+  const box=$('revDiffBox');box.hidden=false;
+  if(!d.hasBaseline){box.innerHTML=`<span class="muted">${esc(d.summary)}</span>`;return}
+  let html=`<div><strong>Cambios vs. Rev. ${esc(d.baselineRevision||'?')}:</strong> ${esc(d.summary)}</div>`;
+  if((d.added||[]).length)html+=`<div class="diff-add">+ Agregados: ${d.added.map(x=>esc(x.circuit||x.tag)).join(', ')}</div>`;
+  if((d.removed||[]).length)html+=`<div class="diff-del">− Quitados: ${d.removed.map(x=>esc(x.circuit||x.tag)).join(', ')}</div>`;
+  if((d.modified||[]).length)html+=`<div class="diff-mod">~ Modificados: ${d.modified.map(x=>esc((x.circuit||x.tag)+' ('+(x.changes||[]).join(', ')+')')).join('; ')}</div>`;
+  if(d.hasChanges)html+=`<div><button type="button" id="useDiffDesc" class="secondary">Copiar resumen a la descripción</button></div>`;
+  box.innerHTML=html;
+  if($('useDiffDesc'))$('useDiffDesc').onclick=()=>{$('revisionDescription').value=d.summary;notice('Resumen copiado a la descripción de revisión.')};
+ };
+ if($('tableImportFile'))$('tableImportFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  notice('Importando planilla de circuitos…');
+  const r=await fetch('/api/import-table',{method:'POST',headers:{'X-Filename':encodeURIComponent(file.name)},body:file});
+  const d=await r.json();if(!r.ok)return notice(d.error);
+  sessionStorage.setItem('abb-notice',`Tablero «${d.name}» armado desde planilla (${d.imported} circuitos).${d.warnings?.length?' '+d.warnings[0]:''}`);
+  location.href='?id='+encodeURIComponent(d.id)+'#editor';
+ };
+ if($('toggleObraTreeBtn'))$('toggleObraTreeBtn').onclick=async()=>{
+  const box=$('obraTreeBox');
+  if(!box.hidden){box.hidden=true;return}
+  box.hidden=false;box.innerHTML='<span class="muted">Armando árbol de obra…</span>';
+  const r=await fetch('/api/obras');const d=await r.json();if(!r.ok){box.textContent='Error al leer obras.';return}
+  const byId=Object.fromEntries((d.nodes||[]).map(n=>[n.id,n]));
+  const renderNode=(id,depth=0)=>{const n=byId[id];if(!n)return '';return `<div class="obra-node" style="margin-left:${depth*18}px"><strong>${esc(n.name)}</strong><span class="muted">${n.devicesCount} eq.${n.mainInA?` · In ${n.mainInA} A`:''}</span><a href="?id=${encodeURIComponent(n.id)}#editor" class="link-btn">Abrir</a></div>`+(n.children||[]).map(c=>renderNode(c,depth+1)).join('')};
+  const warns=(d.coherenceWarnings||[]).map(w=>`<div class="obra-warn">⚠ ${esc(w.message)}</div>`).join('');
+  box.innerHTML=(d.obras||[]).map(o=>`<div class="obra-group"><h4>${esc(o.obra)} (${(o.boardIds||[]).length})</h4>${(o.rootIds||o.boardIds||[]).map(id=>renderNode(id,0)).join('')}</div>`).join('')+warns||'<span class="muted">Sin tableros cargados.</span>';
+ };
+ /* Regla de medición en mm sobre el SVG (P3.11) */
+ let measureMode=false,measureP1=null;
+ if($('measureBtn'))$('measureBtn').onclick=()=>{measureMode=!measureMode;measureP1=null;$('measureBtn').classList.toggle('on',measureMode);const old=$('board').querySelector('#measureOverlay');if(old)old.remove();notice(measureMode?'Regla activa: hacé clic en dos puntos del tablero para medir en mm.':'Regla desactivada.')};
+ $('board').addEventListener('click',ev=>{
+  if(!measureMode)return;ev.stopPropagation();
+  const pt=$('board').createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+  const p=pt.matrixTransform($('board').getScreenCTM().inverse());
+  if(!measureP1){measureP1=p;notice('Primer punto marcado; hacé clic en el segundo punto.');return}
+  const dx=Math.abs(p.x-measureP1.x),dy=Math.abs(p.y-measureP1.y),dist=Math.hypot(dx,dy);
+  const old=$('board').querySelector('#measureOverlay');if(old)old.remove();
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='measureOverlay';g.style.pointerEvents='none';
+  g.innerHTML=`<line x1="${measureP1.x}" y1="${measureP1.y}" x2="${p.x}" y2="${p.y}" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6 3"/><circle cx="${measureP1.x}" cy="${measureP1.y}" r="4" fill="#2563eb"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563eb"/><rect x="${(measureP1.x+p.x)/2-52}" y="${(measureP1.y+p.y)/2-14}" width="104" height="22" rx="4" fill="#1e3a8a"/><text x="${(measureP1.x+p.x)/2}" y="${(measureP1.y+p.y)/2+1}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="Arial">${dist.toFixed(1)} mm</text>`;
+  $('board').appendChild(g);
+  notice(`Medida: ${dist.toFixed(1)} mm (ΔX ${dx.toFixed(1)} mm · ΔY ${dy.toFixed(1)} mm)`);
+  measureP1=null;
+ });
+ /* Chequeo discreto de nueva versión (P4.13) */
+ fetch('/api/update-check').then(r=>r.ok?r.json():null).then(u=>{
+  if(u&&u.updateAvailable&&$('updateBadge')){$('updateBadge').hidden=false;$('updateBadge').href=u.releaseUrl||'#';$('updateBadge').textContent=`Nueva versión v${u.latestVersion}`}
+ }).catch(()=>{});
  showScreen((location.hash||'#projects').slice(1));
  render();
  if(location.hash==='#editor')await openCheck();

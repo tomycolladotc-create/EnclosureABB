@@ -190,6 +190,25 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/prices":
             import precios
             return self.send_data(200, precios.load_prices())
+        if route == "/api/door-catalog":
+            import puerta
+            return self.send_data(200, puerta.load_door_catalog())
+        if route == "/api/obras":
+            import obras
+            catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+            by_id = {}
+            for item in proyectos.list_projects():
+                try:
+                    by_id[item["id"]] = proyectos.load(item["id"])
+                except Exception:
+                    pass
+            return self.send_data(200, obras.build_obra_tree(by_id, catalog))
+        if route == "/api/update-check":
+            import actualizador
+            return self.send_data(200, actualizador.check_latest_release())
+        if route == "/api/import-table/template":
+            import importador_tabla
+            return self.send_data(200, importador_tabla.sample_template_csv(), "text/csv; charset=utf-8")
         if route == "/api/plano/formato":  # formato cargado la última vez, con los datos del rótulo que se usaron
             meta = FORMATS / "formato.json"
             if not meta.exists():
@@ -381,6 +400,80 @@ class Handler(BaseHTTPRequestHandler):
                 project = json.loads(blob)
                 catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
                 return self.send_data(200, termico.analyze_thermal(project, catalog))
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/borneras":
+            try:
+                import borneras
+                project = json.loads(blob)
+                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                return self.send_data(200, borneras.build_terminal_schedule(project, catalog))
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/export/etiquetas":
+            try:
+                import borneras
+                req = json.loads(blob)
+                ids = req.get("projects") or []
+                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                boards = {}
+                for pid in ids:
+                    p = proyectos.load(pid)
+                    boards[p.get("project", pid)] = p
+                if not boards and isinstance(req.get("project"), dict):
+                    p = req["project"]
+                    boards[p.get("project", "Tablero")] = p
+                if not boards:
+                    raise ValueError("Elegí al menos un tablero.")
+                fmt = (parse_qs(urlparse(self.path).query).get("format") or ["pdf"])[0]
+                if fmt == "csv":
+                    return self.send_data(200, borneras.build_labels_csv(boards, catalog), "text/csv; charset=utf-8")
+                return self.send_data(200, borneras.build_labels_pdf(boards, catalog), "application/pdf")
+            except (ValueError, KeyError, TypeError, FileNotFoundError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/revision/diff":
+            try:
+                import obras
+                project = json.loads(blob)
+                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                snaps = project.get("revisionSnapshots") or []
+                if not snaps:
+                    return self.send_data(200, {"hasBaseline": False, "hasChanges": False, "summary": "Todavía no hay una revisión previa guardada para comparar."})
+                prev = snaps[-1].get("snapshot") or snaps[-1]
+                diff = obras.diff_projects(prev, project, catalog)
+                diff["hasBaseline"] = True
+                diff["baselineRevision"] = snaps[-1].get("revision", "")
+                diff["baselineDate"] = snaps[-1].get("date", "")
+                return self.send_data(200, diff)
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/import-table":
+            try:
+                import importador_tabla
+                filename = self.headers.get("X-Filename") or "circuitos.csv"
+                query = parse_qs(urlparse(self.path).query)
+                board_name = (query.get("name") or [""])[0]
+                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                res = importador_tabla.import_circuits_bytes(blob, filename=filename, catalog=catalog, board_name=board_name)
+                proj = res["project"]
+                new_proj, summary = autolayout_conforme(proj, catalog)
+                pid = proyectos.slug(new_proj.get("project") or "tablero")
+                if pid in proyectos.LEGACY:
+                    pid = f"{pid}-imp"
+                proyectos.save(pid, new_proj)
+                return self.send_data(200, {"id": pid, "name": new_proj.get("project"), "imported": res["imported"],
+                                            "warnings": res.get("warnings", []), "enclosure": summary.get("gabinete")})
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/checklist":
+            try:
+                import checklist_normativo
+                project = json.loads(blob)
+                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                fmt = (parse_qs(urlparse(self.path).query).get("format") or ["json"])[0]
+                if fmt == "pdf":
+                    return self.send_data(200, checklist_normativo.build_checklist_pdf(project, catalog), "application/pdf")
+                return self.send_data(200, checklist_normativo.build_checklist(project, catalog))
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(422, {"error": str(exc)})
         if route == "/api/revision":

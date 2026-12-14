@@ -62,7 +62,8 @@ def list_projects(projects_dir=PROJECTS_DIR):
         data = json.loads(file.read_text(encoding="utf-8"))
         if is_frozen_tpl:
             data = _sanitize_frozen_sample(data)
-        out.append({"id": pid, "name": data.get("project", pid), "devices": len(data.get("devices", [])),
+        out.append({"id": pid, "name": data.get("project", pid), "obra": data.get("obra") or "",
+                    "devices": len(data.get("devices", [])),
                     "enclosure": data.get("enclosure", {}).get("id"), "modified": int(file.stat().st_mtime * 1000)})
     return sorted(out, key=lambda p: -p["modified"])  # el último que tocaste, primero
 

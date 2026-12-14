@@ -20,4 +20,9 @@ def add_revision(project, description, author=""):
             "description": description, "author": str(author).strip() or "Sin indicar"}
     updated.setdefault("revisions", []).append(item)
     updated["currentRevision"] = item["code"]
+    try:
+        import obras
+        obras.append_revision_snapshot(updated, item["code"], item["date"])
+    except Exception:
+        pass
     return updated, item
