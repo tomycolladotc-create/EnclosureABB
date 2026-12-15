@@ -115,7 +115,7 @@ def build_portable_zip() -> Path:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--version", default="1.1.1")
+    parser.add_argument("--version", default="1.1.2")
     args = parser.parse_args()
 
     build_icon()
