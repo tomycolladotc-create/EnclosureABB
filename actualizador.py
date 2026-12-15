@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-CURRENT_VERSION = "1.1.0"
+CURRENT_VERSION = "1.1.1"
 DEFAULT_REPO = "tomycolladotc-create/EnclosureABB"
 
 
