@@ -22,7 +22,7 @@ class Normativa(unittest.TestCase):
         self.assertEqual(self.ids(project), {"instrumentos-a-tierra"})  # solo queda la verificación manual
 
     def test_equipos_juntos_sin_peine(self):
-        project = {"devices": [dev("QF1", 100), dev("QF2", 135)], "accessories": []}
+        project = {"useCombs": True, "devices": [dev("QF1", 100), dev("QF2", 135)], "accessories": []}
         messages = [f["message"] for f in check_project(project) if f["rule"] == "peines-entre-termomagneticas"]
         self.assertEqual(messages, ["QF1 y QF2 están juntos sin peine."])
 

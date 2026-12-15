@@ -49,8 +49,10 @@ def live_terminals_covered(project, rule):
 
 
 def comb_between_adjacent(project, rule):
-    devices = [d for d in project.get("devices", []) if d.get("shell")]
     combs = _acc(project, "comb")
+    if not project.get("useCombs") and not combs:
+        return []
+    devices = [d for d in project.get("devices", []) if d.get("shell")]
     out = []
     for i, a in enumerate(devices):
         for b in devices[i + 1:]:

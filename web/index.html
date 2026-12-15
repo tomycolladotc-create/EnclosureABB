@@ -25,6 +25,7 @@
 <button id="compareLayoutsBtn" class="menu-item" title="Compara tamaño, reserva, temperatura y costo entre Kit KD y Riel libre">Comparar Kit KD vs Riel libre…</button>
 <button id="autoDucts" class="menu-item" hidden>Volver a canaletas automáticas</button>
 <label class="menu-check" title="Luces de presencia de tensión en la puerta, una por fase, con su portafusible 1P sobre el riel"><input type="checkbox" id="signalsToggle"> Testigos de fase en la puerta (con fusibles)</label>
+<label class="menu-check" title="Agrega peines de conexión ABB entre termomagnéticas S200 contiguas en el riel DIN"><input type="checkbox" id="combsToggle"> Peines de conexión en rieles DIN</label>
 <label class="menu-check" title="Incluye bornes ABB SNK de salida y planilla de conexionado en el Excel"><input type="checkbox" id="terminalBlockToggle"> Bornera de salida (bornes + planilla)</label>
 <button id="showBornerasBtn" class="menu-item">Ver planilla de borneras…</button>
 <button id="importMore" class="menu-item">Importar otro unifilar (PDF)…</button>
@@ -48,7 +49,7 @@
 <main id="screen-editor" class="screen"><div class="editor">
 <aside class="list">
 <div class="side-tabs" role="tablist"><button type="button" id="tabCircuits" class="on" role="tab" aria-selected="true">Circuitos <span id="deviceCount" class="muted"></span></button><button type="button" id="tabCatalog" role="tab" aria-selected="false">Catálogo ABB</button></div>
-<div id="circuitsPane" class="side-pane"><div class="enc-row"><div id="enclosureInfo" class="enc-chip"></div><button type="button" id="lockEnclosureBtn" class="lock-btn" title="Fijar gabinete actual (evita que cambie solo al agregar equipos)">🔓</button></div><div id="deviceList" class="items"></div><div class="adds"><button id="showAdd" class="add">＋ Agregar equipo</button><button id="showDuct" class="add" title="Canaleta ranurada ABB de medida estándar">＋ Canaleta</button></div></div>
+<div id="circuitsPane" class="side-pane"><div class="enc-row"><div id="enclosureInfo" class="enc-chip"></div><button type="button" id="lockEnclosureBtn" class="lock-btn" title="Fijar gabinete actual (evita que cambie solo al agregar equipos)">🔓</button></div><div id="deviceList" class="items"></div><div class="adds"><button id="showAdd" class="add">＋ Agregar equipo</button><button id="showDuct" class="add" title="Canaleta ranurada ABB de medida estándar">＋ Canaleta</button><button id="toggleCombsBtn" class="add" title="Agregar o quitar peines de conexión ABB entre equipos contiguos del riel DIN">＋ Peines</button></div></div>
 <div id="catalogPane" class="side-pane" hidden>
 <div class="cat-filters">
 <input id="catSearch" type="search" placeholder="Buscar modelo, serie o código…" aria-label="Buscar equipo ABB">
@@ -502,7 +503,12 @@ function knownCode(d){const k=modelKey(d.model);return (catalog.orderCodes?.item
 // Título del dibujo: tamaño proporcional al ancho del gabinete para que no se salga en los chicos (300 mm).
 function titleSvg(w,view){const t=Math.max(14,Math.min(25,w*0.045)),u=Math.max(9,Math.min(15,w*0.024));
  return `<text x="0" y="${-28-u-8}" fill="#344962" font-size="${t.toFixed(1)}">${esc(project.project)}</text><text x="0" y="-28" fill="#6b7d90" font-size="${u.toFixed(1)}">${esc(encSpec()?.label||project.enclosure.line||'ABB')} · ${view}</text>`}
-function syncSignalsUi(){
+function syncCombsUi(){
+ const on=!!(project?.useCombs||(project?.accessories||[]).some(a=>a.type==='comb'));
+ if($('combsToggle'))$('combsToggle').checked=on;
+ if($('toggleCombsBtn')){$('toggleCombsBtn').textContent=on?'✓ Peines':'＋ Peines';$('toggleCombsBtn').classList.toggle('on',on)}
+}
+function syncSignalsUi(){syncCombsUi();
  const lights=project?.signals?.pilotLights||[],n=lights.length;
  const st=document.getElementById('signalsToggle');if(st)st.checked=n>0;
  const btn=document.getElementById('signalsBtn'),lbl=document.getElementById('signalsBtnLabel');
@@ -769,6 +775,17 @@ const runAuto=async(free,only,noSnap=false)=>{const q=new URLSearchParams();if(f
    if(selected===null||!project.devices[selected])return;
    snapshot();project.devices[selected].phase=b.dataset.ph;render();notice(`${nameOf(project.devices[selected])} conectado a Fase ${b.dataset.ph}.`);
   });
+  const toggleCombs=async enable=>{
+   snapshot();project.useCombs=!!enable;
+   if(!enable)project.accessories=(project.accessories||[]).filter(a=>a.type!=='comb');
+   const r=await fetch('/api/normativa/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
+   if(r.ok){const d=await r.json();project=d.project;findings=d.findings||[]}
+   const n=(project.accessories||[]).filter(a=>a.type==='comb').length;
+   render();
+   notice(enable?(n?`Peines agregados (${n} tramo${n===1?'':'s'} en riel DIN).`:'Peines habilitados (no hay termomagnéticas S200 contiguas del mismo polo para puentear).'):'Peines de conexión quitados del tablero.');
+  };
+  if($('toggleCombsBtn'))$('toggleCombsBtn').onclick=()=>toggleCombs(!(project?.useCombs||(project?.accessories||[]).some(a=>a.type==='comb')));
+  if($('combsToggle'))$('combsToggle').onchange=()=>toggleCombs($('combsToggle').checked);
   const applyThermalChange=()=>{snapshot();project.thermal=Object.assign({},project.thermal||{},{mounting:$('thermalMounting').value,ambientC:Math.max(10,Math.min(55,+$('thermalAmbient').value||35)),forcedVentilation:$('thermalVent').checked});markDirty();runValidation();loadBom()};
   if($('thermalMounting'))$('thermalMounting').onchange=applyThermalChange;
   if($('thermalAmbient'))$('thermalAmbient').onchange=applyThermalChange;

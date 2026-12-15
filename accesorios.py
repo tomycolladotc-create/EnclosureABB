@@ -387,9 +387,10 @@ def propose(project, catalog=None):
     if devices:
         out.append({"type": "terminal_cover", "auto": True, "catalogId": None, "label": "Cubrebornes", "provisional": True})
 
-    # 3) Peines entre equipos S200 contiguos, mismo riel y misma serie.
+    # 3) Peines entre equipos S200 contiguos, mismo riel y misma serie (sólo si el usuario los habilitó: project.useCombs).
+    use_combs = bool(project.get("useCombs", rules.get("proposeCombsByDefault", False)))
     combs = {c["id"]: c for c in catalog["combs"]}
-    s200 = sorted((d for d in devices if "s200" in d["shell"]), key=lambda d: (round(d["y"]), d["x"]))
+    s200 = sorted((d for d in devices if "s200" in d["shell"]), key=lambda d: (round(d["y"]), d["x"])) if use_combs else []
     group = []
     groups = []
     for d in s200:

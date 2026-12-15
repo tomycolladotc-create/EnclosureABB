@@ -3,6 +3,11 @@
 > Si pasa de 15 entradas, mover las viejas a `docs/bitacora_vieja.md`.
 > Formato: `## fecha hora · agente` + Hecho / Archivos / Ojo / Siguiente.
 
+## 2026-12-15 01:02 · Antigravity · Peines desactivados por defecto + botón «＋ Peines / ✓ Peines» opt-in
+- Hecho: por pedido de Thomas, desactivada la propuesta automática de peines por defecto (`datos/reglas_layout.json -> proposeCombsByDefault: false`, `accesorios.py` y `normativa.py`). Agregado botón directo **«＋ Peines / ✓ Peines»** en la barra lateral del editor (y checkbox sincronizado en `⋯`) para que el usuario agregue o quite peines a gusto en cualquier tablero (con `Ctrl+Z`, BOM y DXF sincronizados).
+- Archivos: `datos/reglas_layout.json`, `accesorios.py`, `normativa.py`, `web/index.html`, `web/styles.css`, `tests/test_accesorios.py`, `tests/test_normativa.py`, `tests/unifilares/general/esperado.json`, `ESTADO.md`, `BITACORA.md`.
+- Verificado: 276/276 unitarias (huella de 24 tableros actualizada intencionalmente sin peines por defecto) y 164/164 e2e en navegador real OK.
+
 ## 2026-12-15 00:45 · Antigravity · Release Windows `v1.1.1` compilada, instalada y publicada (incluye fases gráficas AEA 90364)
 - Hecho: recompilados `EnclosureABB-Setup.exe` (39,1 MB) y `EnclosureABB-Portable.zip` (52,3 MB) con `fases.py` y la visualización gráfica/balance R-S-T, reemplazada la instalación local en `%LOCALAPPDATA%\Programs\EnclosureABB` y publicada Release `v1.1.1` en GitHub.
 - Archivos: `actualizador.py`, `packaging/build_exe.py`, `ESTADO.md`, `BITACORA.md`.

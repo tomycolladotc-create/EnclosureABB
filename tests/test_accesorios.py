@@ -39,8 +39,18 @@ class Accesorios(unittest.TestCase):
         self.assertFalse(pe["placed"])
         self.assertTrue([f for f in check_project(p) if f["rule"] == "accesorio-sin-lugar"])  # y el control lo avisa
 
+    def test_peines_desactivados_por_defecto_y_opt_in(self):
+        p = project([s200("QF1", 200, 3), s200("QF2", 252.5, 3)])
+        complete(p)
+        self.assertEqual([a for a in p["accessories"] if a["type"] == "comb"], [])
+        self.assertFalse([f for f in check_project(p) if f["rule"] == "peines-entre-termomagneticas"])
+        p["useCombs"] = True
+        complete(p)
+        self.assertEqual(len([a for a in p["accessories"] if a["type"] == "comb"]), 1)
+
     def test_peine_para_equipos_contiguos_y_se_reemplaza_al_repetir(self):
         p = project([s200("QF1", 200, 3), s200("QF2", 252.5, 3)])
+        p["useCombs"] = True
         complete(p)
         complete(p)
         combs = [a for a in p["accessories"] if a["type"] == "comb"]
@@ -181,7 +191,10 @@ class CanaletasYPeines(unittest.TestCase):
                     self.assertFalse(clash, f"canaleta pisa {name}")
 
     def test_peine_apoyado_sobre_equipos_y_con_clavija_por_polo(self):
-        new = self.layouts[True]
+        import copy
+        new = copy.deepcopy(self.layouts[True])
+        new["useCombs"] = True
+        complete(new)
         comb = next(a for a in new["accessories"] if a["type"] == "comb")
         devs = [d for d in new["devices"] if d["tag"] in comb["devices"]]
         self.assertAlmostEqual(comb["y"], max(d["y"] + d["h"] for d in devs))
@@ -189,9 +202,12 @@ class CanaletasYPeines(unittest.TestCase):
         self.assertEqual(comb["poleCount"], round(comb["w"] / comb["pitchMm"]))
 
     def test_dxf_trae_capas_de_canaletas_y_peines(self):
-        import cad_export, ezdxf
+        import copy, cad_export, ezdxf
         from io import StringIO
-        data = cad_export.build_dxf(self.layouts[True], self.L("catalogo_abb.json"), self.L("frentes_cad.json"), self.L("apariencias_abb.json"))
+        new = copy.deepcopy(self.layouts[True])
+        new["useCombs"] = True
+        complete(new)
+        data = cad_export.build_dxf(new, self.L("catalogo_abb.json"), self.L("frentes_cad.json"), self.L("apariencias_abb.json"))
         layers = [e.dxf.layer for e in ezdxf.read(StringIO(data.decode("utf-8"))).modelspace()]
         self.assertGreaterEqual(layers.count("ABB_CANALETAS"), 3)  # rectángulo + 2 líneas de la tapa por canaleta
         self.assertGreater(layers.count("ABB_PEINES"), 4)
@@ -202,6 +218,7 @@ class CircuitosYComputo(unittest.TestCase):
         from layout_auto import autolayout
         self.L = lambda n: json.load(open(ROOT / "datos" / n, encoding="utf-8"))
         self.new, _ = autolayout(self.L("ts4_topografia.json"), self.L("catalogo_abb.json"), free_rails=True)
+        self.new["useCombs"] = True
         complete(self.new)
 
     def test_importador_extrae_el_circuito(self):

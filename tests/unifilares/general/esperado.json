@@ -5,13 +5,12 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 3
   },
-  "renglonesLista": 15
+  "renglonesLista": 14
  },
  "TGBT": {
   "gabinete": "spep185-750-1800-500",
@@ -34,23 +33,6 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 2,
-   "distribution_block": 1,
-   "pe_bar": 1,
-   "pe_terminal": 1,
-   "signal_fuses": 1,
-   "terminal_cover": 1,
-   "wiring_duct": 7
-  },
-  "renglonesLista": 23
- },
- "TS2-PORT_4-5-6": {
-  "gabinete": "sr2-srn10625k",
-  "equipos": 9,
-  "noDibujados": 0,
-  "rieles": 1,
-  "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_bar": 1,
    "pe_terminal": 1,
@@ -60,13 +42,12 @@
   },
   "renglonesLista": 22
  },
- "TS3-PORT_7-8-9-10": {
+ "TS2-PORT_4-5-6": {
   "gabinete": "sr2-srn10625k",
-  "equipos": 11,
+  "equipos": 9,
   "noDibujados": 0,
   "rieles": 1,
   "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_bar": 1,
    "pe_terminal": 1,
@@ -76,13 +57,27 @@
   },
   "renglonesLista": 21
  },
+ "TS3-PORT_7-8-9-10": {
+  "gabinete": "sr2-srn10625k",
+  "equipos": 11,
+  "noDibujados": 0,
+  "rieles": 1,
+  "accesorios": {
+   "distribution_block": 1,
+   "pe_bar": 1,
+   "pe_terminal": 1,
+   "signal_fuses": 1,
+   "terminal_cover": 1,
+   "wiring_duct": 7
+  },
+  "renglonesLista": 20
+ },
  "TS4-PORT_11-12-13-14": {
   "gabinete": "sr2-srn12630k",
   "equipos": 12,
   "noDibujados": 0,
   "rieles": 1,
   "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_bar": 1,
    "pe_terminal": 1,
@@ -90,7 +85,7 @@
    "terminal_cover": 1,
    "wiring_duct": 8
   },
-  "renglonesLista": 22
+  "renglonesLista": 21
  },
  "TS5-PORT_15-16-17": {
   "gabinete": "sr2-srn10625k",
@@ -126,14 +121,13 @@
   "noDibujados": 0,
   "rieles": 1,
   "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 3
   },
-  "renglonesLista": 19
+  "renglonesLista": 17
  },
  "TS_AUX_2": {
   "gabinete": "sr2-srn4620k",
@@ -141,14 +135,13 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 4
   },
-  "renglonesLista": 17
+  "renglonesLista": 15
  },
  "TS_AUX_3": {
   "gabinete": "sr2-srn4620k",
@@ -156,14 +149,13 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 4
   },
-  "renglonesLista": 17
+  "renglonesLista": 15
  },
  "TS_AUX_4": {
   "gabinete": "sr2-srn4620k",
@@ -171,13 +163,12 @@
   "noDibujados": 0,
   "rieles": 1,
   "accesorios": {
-   "comb": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 4
   },
-  "renglonesLista": 16
+  "renglonesLista": 15
  },
  "TSAA": {
   "gabinete": "sr2-srn3415k",
@@ -185,13 +176,12 @@
   "noDibujados": 0,
   "rieles": 1,
   "accesorios": {
-   "comb": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 2
   },
-  "renglonesLista": 13
+  "renglonesLista": 12
  },
  "TSB": {
   "gabinete": "sr2-srn8625k",
@@ -199,14 +189,13 @@
   "noDibujados": 0,
   "rieles": 3,
   "accesorios": {
-   "comb": 2,
    "distribution_block": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 6
   },
-  "renglonesLista": 26
+  "renglonesLista": 24
  },
  "TSEP": {
   "gabinete": "sr2-srn7520k",
@@ -214,7 +203,6 @@
   "noDibujados": 0,
   "rieles": 3,
   "accesorios": {
-   "comb": 2,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
@@ -267,13 +255,12 @@
   "noDibujados": 0,
   "rieles": 1,
   "accesorios": {
-   "comb": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 4
   },
-  "renglonesLista": 15
+  "renglonesLista": 14
  },
  "TSI2": {
   "gabinete": "sr2-srn3415k",
@@ -281,13 +268,12 @@
   "noDibujados": 0,
   "rieles": 1,
   "accesorios": {
-   "comb": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 2
   },
-  "renglonesLista": 14
+  "renglonesLista": 13
  },
  "TSIE": {
   "gabinete": "sr2-srn4620k",
@@ -295,13 +281,12 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 4
   },
-  "renglonesLista": 14
+  "renglonesLista": 13
  },
  "TSL1": {
   "gabinete": "sr2-srn5320k",
@@ -309,13 +294,12 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 3
   },
-  "renglonesLista": 14
+  "renglonesLista": 13
  },
  "TSMAQ1": {
   "gabinete": "sr2-srn4620k",
@@ -323,14 +307,13 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 4
   },
-  "renglonesLista": 16
+  "renglonesLista": 15
  },
  "TSMAQ2": {
   "gabinete": "sr2-srn4620k",
@@ -338,13 +321,12 @@
   "noDibujados": 0,
   "rieles": 2,
   "accesorios": {
-   "comb": 1,
    "distribution_block": 1,
    "pe_terminal": 1,
    "signal_fuses": 1,
    "terminal_cover": 1,
    "wiring_duct": 4
   },
-  "renglonesLista": 16
+  "renglonesLista": 15
  }
 }

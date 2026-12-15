@@ -5,6 +5,7 @@
 ## Objetivo
 PDF de unifilar de ABB e-Design DOC → topográfico (vista frontal 2D) del tablero con dispositivos y envolvente ABB reales → editar en interfaz → exportar DXF (AutoCAD, 1:1 mm, bloques y capas), PNG, SVG, PDF.
 
+- **Peines opcionales a pedido (`proposeCombsByDefault: false`, 2026-12-15)**: el programa ya no coloca peines automáticamente por defecto; el usuario los agrega o quita a gusto desde el botón **«＋ Peines / ✓ Peines»** del editor (o desde `⋯`), sin generar avisos falsos de normativa cuando no se usan.
 - **Conexión gráfica y balance de fases AEA 90364 (`fases.py`, 2026-12-15)**: bornes `R` (marrón), `S` (negro), `T` (rojo) y `N` (celeste) sobre cada polo en el tablero, trazado opcional de líneas de alimentación por fase, filtro interactivo por fase en el popover **Fases**, medidor de desbalance R-S-T con **Auto-equilibrar** (`/api/phases/balance`), píldoras en la lista lateral y selector `R / S / T` en la tarjeta de equipos 2P/1P+N (colores en `datos/reglas_layout.json -> phases`).
 - **Mejoras P2, P3 y P4 implementadas (2026-12-14)**:
   - **Puerta cerrada configurable (`puerta.py`, `datos/elementos_puerta.json`)**: multimedidor 96×96, voltímetro/amperímetro 72×72, selectoras, parada de emergencia, pulsadores y colores de testigos reflejados en el editor, calado de taller (`taller.py`) y BOM.
