@@ -3,6 +3,12 @@
 > Si pasa de 15 entradas, mover las viejas a `docs/bitacora_vieja.md`.
 > Formato: `## fecha hora · agente` + Hecho / Archivos / Ojo / Siguiente.
 
+## 2026-12-14 22:25 · Antigravity · Optimización de fluidez 60–144 FPS (selección sin re-render, zoom al puntero, sin feDropShadow, caché JSON)
+- Hecho: aplicadas las 6 optimizaciones de fluidez en editor y servidor: eliminado `filter="url(#shPlate)"` (`feDropShadow` sobre placa) reemplazado por sombra plana; zoom con rueda hacia el puntero agrupado en `requestAnimationFrame`; selección/deselección instantánea (`syncSelectionUi`) sin reconstruir `scene.innerHTML` ni disparar `/api/validate`+`/api/normativa`; `will-change: transform` + `#board.is-dragging` desactivando hit-testing de nodos ajenos durante el arrastre (`0,0033 ms/frame`); `content-visibility: auto` en catálogo y tarjetas; y caché en memoria por `mtime_ns` (`_cached_json`) para `catalogo_abb.json` y `reglas_validacion.json` en `app.py` (`/api/validate` ~15,8 ms).
+- Archivos: `web/index.html`, `web/styles.css`, `app.py`, `BITACORA.md`.
+- Verificado: 272/272 unitarias (incl. regresión 24 tableros) y 164/164 controles e2e en navegador real OK.
+- Siguiente: compilar y publicar release Windows `v1.1.0` cuando lo indique el usuario.
+
 ## 2026-12-14 20:20 · Antigravity · Simulación de usuario final P1–P4, corrección de 8 bugs/detalles UX y ampliación de e2e (164 controles)
 - Hecho: ejecutada simulación completa de usuario final sobre P1–P4 en navegador real con inspección visual de capturas; detectados y corregidos 3 bugs reales (color de pilotos bloqueado por `l.color`, nombre de obra ausente en `#obraTreeBox` por clave `o.name` vs `o.obra`, y 12 deltas fantasma de BOM en `obras.make_revision_snapshot` por omitir `enclosure`/`feeder`) + 5 mejoras UX (checkbox inline en popover térmico, estilo botón en «Importar tabla Excel/CSV», formato decimal argentino en chip térmico, escala proporcional de la regla `📏` en SVG, altura natural de elementos en puerta). Controles P1–P4 incorporados de forma permanente en `tests/e2e/prueba_interfaz.py`.
 - Archivos: `obras.py`, `web/index.html`, `web/styles.css`, `tests/e2e/prueba_interfaz.py`, `ESTADO.md`, `BITACORA.md`.

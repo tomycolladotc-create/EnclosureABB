@@ -155,3 +155,10 @@ table.plano-revs td{padding:2px 4px}table.plano-revs input{width:100%;margin:0;p
 .diff-add{color:#166534}.diff-del{color:#991b1b}.diff-mod{color:#92400e}
 .tbl-sm{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
 .tbl-sm table{width:100%;border-collapse:collapse;font-size:12px}.tbl-sm th,.tbl-sm td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.tbl-sm th{background:#f8fafc;position:sticky;top:0}
+
+/* Fluidez y rendimiento 60-144 FPS */
+#board.is-dragging .device:not(.dragging),#board.is-dragging .duct:not(.dragging){pointer-events:none}
+#board .dragging{will-change:transform}
+.cat-item{content-visibility:auto;contain-intrinsic-size:64px}
+.card-p{content-visibility:auto;contain-intrinsic-size:120px}
+.canvas{contain:layout style}

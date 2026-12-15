@@ -168,7 +168,7 @@ function ensureBoardDefs(){
  cachedDefsKey=key;
  if(!cachedDefsHtml){
   const lc=['#ff6b5e','#c0170c'];
-  cachedDefsHtml=`<radialGradient id="gLens" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${lc[0]}"/><stop offset="1" stop-color="${lc[1]}"/></radialGradient><linearGradient id="gDoor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient><pattern id="gPE" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#2a9a48"/><rect width="4.5" height="9" fill="#f1d21a"/></pattern><radialGradient id="gBrass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".55" stop-color="#cfa548"/><stop offset="1" stop-color="#8a6a24"/></radialGradient><filter id="shPlate" x="-5%" y="-3%" width="110%" height="108%"><feDropShadow dx="3" dy="6" stdDeviation="6" flood-color="#0b1824" flood-opacity=".4"/></filter><linearGradient id="gBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3e7e4"/><stop offset=".08" stop-color="#cbd0cc"/><stop offset=".92" stop-color="#c3c8c4"/><stop offset="1" stop-color="#a9afab"/></linearGradient><linearGradient id="gPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d3d8db"/><stop offset=".5" stop-color="#bfc5c9"/><stop offset="1" stop-color="#aab1b6"/></linearGradient><linearGradient id="gRail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f5"/><stop offset=".18" stop-color="#b9c2cb"/><stop offset=".5" stop-color="#8f9aa5"/><stop offset=".85" stop-color="#b3bcc5"/><stop offset="1" stop-color="#7c8792"/></linearGradient><radialGradient id="gScrew"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".6" stop-color="#9aa3aa"/><stop offset="1" stop-color="#5d666d"/></radialGradient><linearGradient id="gInset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".04" stop-color="#000" stop-opacity="0"/></linearGradient>${Object.entries(fronts.items).map(([id,front],i)=>{
+  cachedDefsHtml=`<radialGradient id="gLens" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${lc[0]}"/><stop offset="1" stop-color="${lc[1]}"/></radialGradient><linearGradient id="gDoor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient><pattern id="gPE" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#2a9a48"/><rect width="4.5" height="9" fill="#f1d21a"/></pattern><radialGradient id="gBrass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".55" stop-color="#cfa548"/><stop offset="1" stop-color="#8a6a24"/></radialGradient><linearGradient id="gBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3e7e4"/><stop offset=".08" stop-color="#cbd0cc"/><stop offset=".92" stop-color="#c3c8c4"/><stop offset="1" stop-color="#a9afab"/></linearGradient><linearGradient id="gPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d3d8db"/><stop offset=".5" stop-color="#bfc5c9"/><stop offset="1" stop-color="#aab1b6"/></linearGradient><linearGradient id="gRail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f5"/><stop offset=".18" stop-color="#b9c2cb"/><stop offset=".5" stop-color="#8f9aa5"/><stop offset=".85" stop-color="#b3bcc5"/><stop offset="1" stop-color="#7c8792"/></linearGradient><radialGradient id="gScrew"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".6" stop-color="#9aa3aa"/><stop offset="1" stop-color="#5d666d"/></radialGradient><linearGradient id="gInset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".04" stop-color="#000" stop-opacity="0"/></linearGradient>${Object.entries(fronts.items).map(([id,front],i)=>{
    const paint=appearances.items[id],rings=r=>r.map(q=>'M'+q.map(p=>p.join(' ')).join('L')+'Z').join('');
    const blocks=front.paint?`<g transform="translate(0 1) scale(1 -1)">${front.paint.map(z=>`<path d="${rings(z.rings)}" style="fill:${z.color};stroke:none" fill-rule="evenodd"/>`).join('')}</g>`:'';
    const logo=paint?.logo?`<text x="${paint.logo[0]}" y="${1-paint.logo[1]}" fill="white" font-size="0.035" font-weight="bold" font-family="Arial">${esc(paint.logo[2])}</text>`:'';
@@ -304,7 +304,20 @@ function contentBounds(){
 function setView(){if(!view){try{view=contentBounds()}catch(e){const {w,h}=dimensions();view={x:-140,y:-90,w:w+270,h:h+260}}}$('board').setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`)}
 function fitView(){view=null;setView()}
 function focusView(){const {fx,fy,h}=dimensions(),ds=project.devices;if(!ds.length)return fitView();const x0=Math.min(...ds.map(d=>fx+d.x)),x1=Math.max(...ds.map(d=>fx+d.x+d.w)),y0=Math.min(...ds.map(d=>h-fy-d.y-d.h)),y1=Math.max(...ds.map(d=>h-fy-d.y));view={x:x0-100,y:y0-120,w:x1-x0+200,h:y1-y0+240};setView()}
-function zoomView(factor){setView();const cx=view.x+view.w/2,cy=view.y+view.h/2;view.w*=factor;view.h*=factor;view.x=cx-view.w/2;view.y=cy-view.h/2;setView()}
+function zoomView(factor,clientX,clientY){
+ setView();
+ if(clientX!=null&&clientY!=null){
+  const svg=$('board'),pt=svg.createSVGPoint();pt.x=clientX;pt.y=clientY;
+  const ctm=svg.getScreenCTM();
+  if(ctm){
+   const p=pt.matrixTransform(ctm.inverse());
+   const rx=(p.x-view.x)/view.w,ry=(p.y-view.y)/view.h;
+   view.w*=factor;view.h*=factor;view.x=p.x-rx*view.w;view.y=p.y-ry*view.h;
+   setView();return;
+  }
+ }
+ const cx=view.x+view.w/2,cy=view.y+view.h/2;view.w*=factor;view.h*=factor;view.x=cx-view.w/2;view.y=cy-view.h/2;setView();
+}
 let findings=[],normaTimer=null;
 // Estructura real del gabinete (montantes/travesaños, hojas de puerta) a partir de catalogo_abb.json -> enclosures[].structure
 const encSpec=()=>catalog.enclosures.find(v=>v.id===project.enclosure.id)||catalog.enclosures.find(v=>v.functional.height===project.enclosure.functional.height&&v.functional.width===project.enclosure.functional.width);
@@ -468,7 +481,7 @@ function railSvg(r,fx,h,fy){const x=fx+r.x,y=h-fy-r.y-r.height/2,slots=[];for(le
  return `<rect x="${x+1.5}" y="${y+2.5}" width="${r.length}" height="${r.height}" fill="#0b1824" opacity=".2"/><rect x="${x}" y="${y}" width="${r.length}" height="${r.height}" fill="url(#gRail)" stroke="#4e5e70" stroke-width="1.5"/><line x1="${x}" y1="${y+r.height*.2}" x2="${x+r.length}" y2="${y+r.height*.2}" stroke="#fff" stroke-opacity=".7"/><line x1="${x}" y1="${y+r.height*.8}" x2="${x+r.length}" y2="${y+r.height*.8}" stroke="#46525d" stroke-opacity=".6"/>${slots.join('')}${screw(x+7,y+r.height/2,4)}${screw(x+r.length-7,y+r.height/2,4)}`}
 // Placa de montaje / área funcional: chapa con degradado, sombra proyectada sobre el fondo del gabinete y tornillos de fijación.
 function plateSvg(fx,fy,h,f){const st=encSpec()?.structure,mono=st?.kind==='monobloc',y=h-fy-f.height,inset=st?.locks?.plateScrews?.inset;
- return `<g filter="url(#shPlate)"><rect x="${fx}" y="${y}" width="${f.width}" height="${f.height}" fill="${mono?'url(#gPlate)':'#d6dbdf'}" stroke="#7d8a96" stroke-width="2"/></g><rect x="${fx}" y="${y}" width="${f.width}" height="${f.height}" fill="url(#gInset)" style="pointer-events:none"/>`+
+ return `<rect x="${fx+3}" y="${y+5}" width="${f.width}" height="${f.height}" fill="#0b1824" opacity=".18" style="pointer-events:none"/><rect x="${fx}" y="${y}" width="${f.width}" height="${f.height}" fill="${mono?'url(#gPlate)':'#d6dbdf'}" stroke="#7d8a96" stroke-width="2"/><rect x="${fx}" y="${y}" width="${f.width}" height="${f.height}" fill="url(#gInset)" style="pointer-events:none"/>`+
  (inset?[[fx+inset,y+inset],[fx+f.width-inset,y+inset],[fx+inset,y+f.height-inset],[fx+f.width-inset,y+f.height-inset]].map(p=>screw(p[0],p[1])).join(''):'')}
 // Cotas (líneas de medida) con los valores del gabinete y de la placa; todo sale de los datos del catálogo y del proyecto.
 function dimLine(x1,y1,x2,y2,text,vertical){const m=vertical?`M${x1} ${y1}V${y2}`:`M${x1} ${y1}H${x2}`,mx=(x1+x2)/2,my=(y1+y2)/2,t=vertical?`transform="rotate(-90 ${x1-8} ${my})"`:'' ;
@@ -550,8 +563,60 @@ function updateThermalUi(th){
  if($('thermalVent'))$('thermalVent').checked=!!th.forcedVentilation;
  if($('thermalNote'))$('thermalNote').textContent=th.summary||'';
 }
-function select(i){selected=i;selDuct=null;render();$('deviceList').querySelector('.item.active')?.scrollIntoView({block:'nearest'})}
-function clearSelection(){if(selected===null&&!selDuct)return;selected=null;selDuct=null;render()}
+function syncSelectionUi(){
+ const scene=$('boardScene');
+ if(scene){
+  scene.querySelectorAll('.sel-box').forEach(el=>el.remove());
+  scene.querySelectorAll('.device.active').forEach(el=>el.classList.remove('active'));
+  const NS='http://www.w3.org/2000/svg',{fx,fy,h}=dimensions();
+  if(selected!==null&&project.devices[selected]){
+   const d=project.devices[selected],g=scene.querySelector(`.device[data-index="${selected}"]`);
+   if(g){
+    g.classList.add('active');
+    const yy=h-fy-d.y-d.h,rc=document.createElementNS(NS,'rect');
+    rc.setAttribute('class','sel-box');rc.setAttribute('x',fx+d.x-2);rc.setAttribute('y',yy-2);rc.setAttribute('width',d.w+4);rc.setAttribute('height',d.h+4);
+    rc.setAttribute('style','fill:none;stroke:#156bca;stroke-width:3;stroke-dasharray:6 3;pointer-events:none');
+    g.appendChild(rc);
+   }
+  }
+  scene.querySelectorAll('.duct .grip').forEach(gr=>{
+   const dg=gr.closest('.duct'),on=!!(selDuct&&dg&&dg.dataset.duct===selDuct);
+   gr.style.fill=on?'#156bca':'transparent';gr.style.opacity=on?.55:1;
+  });
+  if(selDuct){
+   const da=ductById(selDuct),dg=scene.querySelector(`.duct[data-duct="${CSS.escape(selDuct)}"]`);
+   if(da&&dg){
+    const x=fx+da.x,y=h-fy-da.y-da.h,rc=document.createElementNS(NS,'rect');
+    rc.setAttribute('class','sel-box');rc.setAttribute('x',x-2);rc.setAttribute('y',y-2);rc.setAttribute('width',da.w+4);rc.setAttribute('height',da.h+4);
+    rc.setAttribute('style','fill:none;stroke:#156bca;stroke-width:3;stroke-dasharray:6 3;pointer-events:none');
+    dg.appendChild(rc);
+   }
+  }
+ }
+ document.querySelectorAll('#deviceList .item').forEach(el=>el.classList.toggle('active',+el.dataset.index===selected));
+ $('editor').hidden=selected===null;
+ const da=selDuct&&ductById(selDuct);if(selDuct&&!da)selDuct=null;$('ductCard').hidden=!da;
+ if(da){
+  $('ductTitle').textContent=ductName(da);$('ductCode').textContent=da.orderCode||'';
+  const k=ducts.sections.findIndex(x=>x.widthMm===da.sectionMm&&x.heightMm===da.depthMm);
+  if(document.activeElement!==$('ductSec'))$('ductSec').value=String(Math.max(0,k));
+  if(document.activeElement!==$('ductLen'))$('ductLen').value=Math.round(da.orientation==='v'?da.h:da.w);
+  $('ductRotate').textContent=da.orientation==='v'?'Pasar a horizontal':'Pasar a vertical';
+  if($('ductFillInfo')){if(da.cableCount){$('ductFillInfo').hidden=false;$('ductFillInfo').className='duct-fill'+(da.overfilled?' over':'');$('ductFillInfo').textContent=`Llenado estimado: ${da.fillPct}% (${da.cableCount} circuito${da.cableCount===1?'':'s'} · máx. ${da.maxFillPct||50}%)${da.overfilled?' — sección insuficiente':''}`}else{$('ductFillInfo').hidden=true}}
+ }
+ if(selected!==null){
+  const d=project.devices[selected];if(!d){selected=null;return syncSelectionUi()}
+  $('selName').textContent=nameOf(d);$('selTag').textContent=d.circuit?`Plano ${d.tag}`:'';
+  if(document.activeElement!==$('circuit'))$('circuit').value=d.circuit??'';
+  if(document.activeElement!==$('description'))$('description').value=d.description??'';
+  if(document.activeElement!==$('model'))$('model').value=d.model??'';
+  if(document.activeElement!==$('orderCode'))$('orderCode').value=d.orderCode??'';
+  {const k=knownCode(d);$('orderCode').placeholder=k?`${k.orderCode} (verificado, va a la lista)`:'falta: cargá el código ABB'}
+  const k=d.mountingKit||shell(d.shell);$('selInfo').textContent=`${d.w} × ${d.h} mm`+(isDin(d)?' · sobre riel DIN':k?.type||k?.kit?` · kit ${k.type||k.kit}`:'');
+ }
+}
+function select(i){selected=i;selDuct=null;syncSelectionUi();$('deviceList').querySelector('.item.active')?.scrollIntoView({block:'nearest'})}
+function clearSelection(){if(selected===null&&!selDuct)return;selected=null;selDuct=null;syncSelectionUi()}
 // Siguiente nombre de circuito: toma el prefijo más usado (TS-4. / TSEP-) y suma uno al mayor número.
 function nextCircuit(){const by={},all=[...project.devices,...(project.devicesNotDrawn||[])];for(const d of all){const m=/^(.*?)(\d+)$/.exec(d.circuit||'');if(m)(by[m[1]]=by[m[1]]||[]).push(+m[2])}const best=Object.entries(by).sort((a,b)=>b[1].length-a[1].length)[0];if(!best)return '';let n=Math.max(...best[1])+1;while(all.some(d=>d.circuit===best[0]+n))n++;return best[0]+n}
 // Modelo más usado de esa carcasa en el tablero (con su código de pedido en la lista); el usuario corrige la corriente.
@@ -921,6 +986,7 @@ const importPdf=async(file,fresh)=>{if(!file)return;notice('Leyendo PDF…');
   drag.el.classList.toggle('drag-hit',blocked);
  };
  const clearDragVisual=()=>{
+  svg.classList.remove('is-dragging');
   if(!drag)return;
   if(drag.raf){cancelAnimationFrame(drag.raf);drag.raf=0}
   if(drag.preview){drag.preview.grp.remove();drag.preview=null}
@@ -938,12 +1004,13 @@ const importPdf=async(file,fresh)=>{if(!file)return;notice('Leyendo PDF…');
     const gripEnd=e.target.closest('.grip')?.dataset.end;
     const wasManual=!!a.manual;
     if(!wasManual){snapshot();toManualDucts();notice('Canaletas en edición manual: ya no se recalculan solas (menú ⋯ → volver a automáticas).')}
-    const needRender=!wasManual||selDuct!==a.id||selected!==null;
+    const changedSel=selDuct!==a.id||selected!==null;
     selected=null;selDuct=a.id;
-    if(needRender)render();
+    if(!wasManual)render();
+    else if(changedSel)syncSelectionUi();
     const inv=svg.getScreenCTM().inverse(),p=plateXY(e,inv);
     const el=svg.querySelector(`.duct[data-duct="${CSS.escape(a.id)}"]`);
-    if(el){el.classList.add('dragging');el.parentNode.appendChild(el)}
+    if(el){el.classList.add('dragging');el.parentNode.appendChild(el);svg.classList.add('is-dragging')}
     drag={duct:a.id,grip:gripEnd,el,inv,base:{x:a.x,y:a.y,w:a.w,h:a.h},start:{x:a.x,y:a.y,w:a.w,h:a.h},off:{x:p.x-a.x,y:p.y-a.y},saved:false,raf:0,preview:null};
     svg.setPointerCapture(e.pointerId);return;
    }
@@ -954,7 +1021,7 @@ const importPdf=async(file,fresh)=>{if(!file)return;notice('Leyendo PDF…');
   if(selected!==idx||selDuct!==null)select(idx);
   const d=project.devices[idx],inv=svg.getScreenCTM().inverse(),p=plateXY(e,inv);
   const el=svg.querySelector(`.device[data-index="${idx}"]`);
-  if(el){el.classList.add('dragging');el.parentNode.appendChild(el)}
+  if(el){el.classList.add('dragging');el.parentNode.appendChild(el);svg.classList.add('is-dragging')}
   drag={index:idx,el,inv,baseX:d.x,baseY:d.y,off:{x:p.x-d.x,y:p.y-d.y},start:clone(d),saved:false,raf:0};
   svg.setPointerCapture(e.pointerId);
  };
@@ -1013,7 +1080,12 @@ const importPdf=async(file,fresh)=>{if(!file)return;notice('Leyendo PDF…');
   pan=null;
  };
  svg.onpointercancel=()=>{if(drag&&drag.saved){if(drag.duct){const a=ductById(drag.duct);if(a)Object.assign(a,drag.start)}else if(project.devices[drag.index])Object.assign(project.devices[drag.index],{x:drag.start.x,y:drag.start.y});clearDragVisual();drag=null;pan=null;render();return}clearDragVisual();drag=null;pan=null};
- svg.addEventListener('wheel',e=>{e.preventDefault();zoomView(e.deltaY<0?.85:1.18)},{passive:false});
+ let wheelRaf=0,wheelFactor=1,wheelX=0,wheelY=0;
+ svg.addEventListener('wheel',e=>{
+  e.preventDefault();
+  wheelFactor*=e.deltaY<0?.86:1.16;wheelX=e.clientX;wheelY=e.clientY;
+  if(!wheelRaf)wheelRaf=requestAnimationFrame(()=>{const f=wheelFactor;wheelFactor=1;wheelRaf=0;zoomView(f,wheelX,wheelY)});
+ },{passive:false});
  // ── Catálogo ABB filtrable (Polos / Calibre / Cortocircuito) + arrastre al tablero con popup de circuito ──
  const catItems=()=>catalog?.deviceCatalog||[];
  const fmtA=v=>String(v).replace('.',',')+' A';

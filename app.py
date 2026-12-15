@@ -30,6 +30,19 @@ ICON = rutas.data_file("icon.ico")
 _RESOLVED = {}
 _RESOLVED_BYTES = {}
 _RESOLVE_LOCK = threading.Lock()
+_JSON_CACHE = {}
+
+
+def _cached_json(path: Path):
+    """Lee un JSON de datos/ cacheados en memoria por mtime_ns (evita re-parsear catalogo_abb.json en cada request)."""
+    key = str(path)
+    mtime = path.stat().st_mtime_ns
+    entry = _JSON_CACHE.get(key)
+    if entry and entry[0] == mtime:
+        return entry[1]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    _JSON_CACHE[key] = (mtime, data)
+    return data
 DESKTOP_MODE = False
 ON_PING = None
 ON_BYE = None
@@ -94,7 +107,7 @@ def _resolved_locked():
     if _RESOLVED.get("stamp") != stamp:
         _RESOLVED.update(stamp=stamp, data=resolve(json.loads(FRONTS.read_text(encoding="utf-8")),
                                                   json.loads(APPEARANCES.read_text(encoding="utf-8")),
-                                                  json.loads(CATALOG.read_text(encoding="utf-8"))))
+                                                  _cached_json(CATALOG)))
     return _RESOLVED["data"]
 
 
@@ -153,12 +166,12 @@ class Handler(BaseHTTPRequestHandler):
                 project = proyectos.load(self.project_id())
             except (ValueError, FileNotFoundError) as exc:
                 return self.send_data(404, {"error": str(exc)})
-            catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+            catalog = _cached_json(CATALOG)
             for device in project.get("devices", []):
                 ensure_marking(device, catalog)
             return self.send_data(200, project)
         if route == "/api/catalog":
-            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data = {**_cached_json(CATALOG)}
             from bom import catalog_devices, load_order_codes
             codes = load_order_codes()
             data["orderCodes"] = codes  # códigos verificados: el editor muestra cuál irá a la lista
@@ -195,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_data(200, puerta.load_door_catalog())
         if route == "/api/obras":
             import obras
-            catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+            catalog = _cached_json(CATALOG)
             by_id = {}
             for item in proyectos.list_projects():
                 try:
@@ -232,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
             if not blob.startswith(b"%PDF"):
                 return self.send_data(400, {"error": "El archivo no es un PDF"})
             try:
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 report = detect_edesign_report(blob, catalog)
                 if report is not None:
                     gc.collect()
@@ -259,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("No hay tableros seleccionados para importar.")
                 source = str(data.get("source") or "e-Design.pdf")
                 overwrite = bool(data.get("overwrite", True))
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 template = proyectos.load("ts4")
                 from auditoria import audit
                 results, created, updated, skipped, failed = [], 0, 0, 0, 0
@@ -326,7 +339,7 @@ class Handler(BaseHTTPRequestHandler):
                 project = json.loads(blob)
                 if not isinstance(project.get("devices"), list) or not isinstance(project.get("enclosure"), dict):
                     raise ValueError("Proyecto incompleto")
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 shells = {item["id"]: item for item in catalog["deviceShells"]}
                 for device in project["devices"]:
                     spec = shells.get(device.get("shell"))
@@ -339,7 +352,7 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/autolayout":
             try:
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 query = parse_qs(urlparse(self.path).query)
                 new, summary = autolayout_conforme(project, catalog, free_rails=query.get("free") == ["1"], only=(query.get("enclosure") or [None])[0])
                 return self.send_data(200, {"project": new, "summary": summary, "findings": check_project(new)})
@@ -348,8 +361,8 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/validate":
             try:
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-                rules = json.loads(VALIDATION_RULES.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
+                rules = _cached_json(VALIDATION_RULES)
                 return self.send_data(200, validate(project, catalog, rules))
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(422, {"error": str(exc)})
@@ -357,7 +370,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import precios
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 query = parse_qs(urlparse(self.path).query)
                 mode = "generic" if (query.get("mode") or ["abb"])[0] == "generic" else "abb"
                 rows = build_bom(project, catalog, mode=mode)
@@ -390,7 +403,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import precios
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 return self.send_data(200, precios.compare_layouts(project, catalog))
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(422, {"error": str(exc)})
@@ -398,7 +411,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import termico
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 return self.send_data(200, termico.analyze_thermal(project, catalog))
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(422, {"error": str(exc)})
@@ -406,7 +419,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import borneras
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 return self.send_data(200, borneras.build_terminal_schedule(project, catalog))
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(422, {"error": str(exc)})
@@ -415,7 +428,7 @@ class Handler(BaseHTTPRequestHandler):
                 import borneras
                 req = json.loads(blob)
                 ids = req.get("projects") or []
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 boards = {}
                 for pid in ids:
                     p = proyectos.load(pid)
@@ -435,7 +448,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import obras
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 snaps = project.get("revisionSnapshots") or []
                 if not snaps:
                     return self.send_data(200, {"hasBaseline": False, "hasChanges": False, "summary": "Todavía no hay una revisión previa guardada para comparar."})
@@ -453,7 +466,7 @@ class Handler(BaseHTTPRequestHandler):
                 filename = self.headers.get("X-Filename") or "circuitos.csv"
                 query = parse_qs(urlparse(self.path).query)
                 board_name = (query.get("name") or [""])[0]
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 res = importador_tabla.import_circuits_bytes(blob, filename=filename, catalog=catalog, board_name=board_name)
                 proj = res["project"]
                 new_proj, summary = autolayout_conforme(proj, catalog)
@@ -469,7 +482,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import checklist_normativo
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 fmt = (parse_qs(urlparse(self.path).query).get("format") or ["json"])[0]
                 if fmt == "pdf":
                     return self.send_data(200, checklist_normativo.build_checklist_pdf(project, catalog), "application/pdf")
@@ -486,7 +499,7 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/place":
             try:
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 failed = place_din(project, catalog)
                 return self.send_data(200, {"devices": project["devices"], "failed": failed})
             except (ValueError, UnicodeDecodeError, KeyError) as exc:
@@ -497,7 +510,7 @@ class Handler(BaseHTTPRequestHandler):
                 name = str(data.get("name", "")).strip()
                 if not name:
                     raise ValueError("Ingresá un nombre para el tablero")
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 enclosure_id = str(data.get("enclosureId", "")).strip()
                 enclosure = next((item for item in catalog["enclosures"] if item["id"] == enclosure_id), None)
                 if enclosure is None:
@@ -551,7 +564,7 @@ class Handler(BaseHTTPRequestHandler):
                     projects[p.get("project", pid)] = p
                 if not projects:
                     return self.send_data(422, {"error": "Elegí al menos un tablero."})
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 fronts, appearances = resolved_drawing_data()
                 values = {k: str(v) for k, v in (req.get("values") or {}).items()}
                 text, report = compose(str(FORMATS / "formato.dxf"), projects, catalog, fronts, appearances,
@@ -599,7 +612,7 @@ class Handler(BaseHTTPRequestHandler):
                     (FORMATS / "formato.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
                 else:
                     (FORMATS / "entrega.json").write_text(json.dumps(values, ensure_ascii=False, indent=1), encoding="utf-8")
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 fronts, appearances = resolved_drawing_data()
                 bom_mode = "generic" if req.get("bomMode") == "generic" else "abb"
                 pdf_bytes = build_pdf(projects, catalog, fronts, appearances, values, shop=bool(req.get("shop", True)), template=template, bom_mode=bom_mode)
@@ -617,7 +630,7 @@ class Handler(BaseHTTPRequestHandler):
                     projects[p.get("project", pid)] = p
                 if not projects:
                     return self.send_data(422, {"error": "Elegí al menos un tablero."})
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 mode = "generic" if req.get("mode") == "generic" else "abb"
                 xlsx_bytes = build_xlsx(projects, catalog, mode=mode)
                 gc.collect()
@@ -629,7 +642,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from cad_export import build_dxf
                 project = json.loads(blob)
-                catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+                catalog = _cached_json(CATALOG)
                 fronts, appearances = resolved_drawing_data()
                 dxf_bytes = build_dxf(project, catalog, fronts, appearances)
                 gc.collect()
