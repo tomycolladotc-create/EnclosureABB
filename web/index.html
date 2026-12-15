@@ -64,10 +64,11 @@
 <div id="catalogList" class="items cat-list"></div>
 </div>
 </aside>
-<section class="canvas"><div class="canvas-bar"><div class="viewtoggle" role="group" aria-label="Vista"><button id="viewInt" class="on">Interior</button><button id="viewDoor">Puerta cerrada</button></div><div class="menu sig-wrap"><button type="button" id="signalsBtn" class="sig-btn" aria-haspopup="true" title="Agregar o quitar luces testigo de tensión en la tapa y sus portafusibles + fusibles 10×38 en el riel"><span class="sig-dot" aria-hidden="true"></span><span id="signalsBtnLabel">Testigos: No</span></button><div id="signalsPop" class="popover sig-pop" hidden><div class="sig-pop-head"><strong>Testigos de tensión en tapa</strong><span class="muted">Agrega las luces piloto Ø 22 mm en la puerta y los portafusibles E 91/32 + fusibles 10×38 gG en el riel DIN.</span></div><button type="button" class="sig-opt" data-sig="none"><strong>Sin testigos</strong><small>Quita las luces en tapa y sus portafusibles/fusibles</small></button><button type="button" class="sig-opt" data-sig="3"><strong>Trifásico (R-S-T)</strong><small>3 luces piloto en tapa + 3 portafusibles E 91/32 y 3 fusibles 1 A</small></button><button type="button" class="sig-opt" data-sig="2"><strong>Monofásico (R)</strong><small>1 luz piloto en tapa + 1 portafusible E 91/32 y 1 fusible 1 A</small></button><label style="margin-top:6px;font-size:12px">Color de las luces piloto<select id="pilotColorSel"><option value="rojo">Rojo (estándar)</option><option value="verde">Verde</option><option value="ambar">Ámbar</option><option value="azul">Azul</option><option value="blanco">Blanco</option></select></label></div></div><button type="button" id="addDoorElBtn" class="door-btn" hidden title="Agregar multimedidor, selectora, parada de emergencia o pulsador en la puerta">＋ En puerta</button><div class="menu therm-wrap"><button type="button" id="thermalBtn" class="therm-btn" aria-haspopup="true" title="Cálculo de disipación térmica según IEC 61439-1 / IEC TR 60890"><span id="thermalBtnLabel">Térmico: —</span></button><div id="thermalPop" class="popover therm-pop" hidden><strong>Disipación térmica (IEC 61439)</strong><div id="thermalKpis" class="therm-grid"></div><label>Montaje del gabinete<select id="thermalMounting"><option value="wall_surface">Adosado a pared</option><option value="wall_flush">Embutido en pared</option><option value="floor_wall">De piso contra pared</option><option value="floor_free">De piso aislado</option></select></label><label>Temperatura ambiente (°C)<input id="thermalAmbient" type="number" min="10" max="55" step="1" value="35"></label><label class="check"><input type="checkbox" id="thermalVent"> Incluir ventilación forzada (rejilla + filtro + ventilador + termostato)</label><div id="thermalNote" class="muted small"></div></div></div></div><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 2450"></svg>
+<section class="canvas"><div class="canvas-bar"><div class="viewtoggle" role="group" aria-label="Vista"><button id="viewInt" class="on">Interior</button><button id="viewDoor">Puerta cerrada</button></div><div class="menu sig-wrap"><button type="button" id="signalsBtn" class="sig-btn" aria-haspopup="true" title="Agregar o quitar luces testigo de tensión en la tapa y sus portafusibles + fusibles 10×38 en el riel"><span class="sig-dot" aria-hidden="true"></span><span id="signalsBtnLabel">Testigos: No</span></button><div id="signalsPop" class="popover sig-pop" hidden><div class="sig-pop-head"><strong>Testigos de tensión en tapa</strong><span class="muted">Agrega las luces piloto Ø 22 mm en la puerta y los portafusibles E 91/32 + fusibles 10×38 gG en el riel DIN.</span></div><button type="button" class="sig-opt" data-sig="none"><strong>Sin testigos</strong><small>Quita las luces en tapa y sus portafusibles/fusibles</small></button><button type="button" class="sig-opt" data-sig="3"><strong>Trifásico (R-S-T)</strong><small>3 luces piloto en tapa + 3 portafusibles E 91/32 y 3 fusibles 1 A</small></button><button type="button" class="sig-opt" data-sig="2"><strong>Monofásico (R)</strong><small>1 luz piloto en tapa + 1 portafusible E 91/32 y 1 fusible 1 A</small></button><label style="margin-top:6px;font-size:12px">Color de las luces piloto<select id="pilotColorSel"><option value="rojo">Rojo (estándar)</option><option value="verde">Verde</option><option value="ambar">Ámbar</option><option value="azul">Azul</option><option value="blanco">Blanco</option></select></label></div></div><button type="button" id="addDoorElBtn" class="door-btn" hidden title="Agregar multimedidor, selectora, parada de emergencia o pulsador en la puerta">＋ En puerta</button><div class="menu therm-wrap"><button type="button" id="thermalBtn" class="therm-btn" aria-haspopup="true" title="Cálculo de disipación térmica según IEC 61439-1 / IEC TR 60890"><span id="thermalBtnLabel">Térmico: —</span></button><div id="thermalPop" class="popover therm-pop" hidden><strong>Disipación térmica (IEC 61439)</strong><div id="thermalKpis" class="therm-grid"></div><label>Montaje del gabinete<select id="thermalMounting"><option value="wall_surface">Adosado a pared</option><option value="wall_flush">Embutido en pared</option><option value="floor_wall">De piso contra pared</option><option value="floor_free">De piso aislado</option></select></label><label>Temperatura ambiente (°C)<input id="thermalAmbient" type="number" min="10" max="55" step="1" value="35"></label><label class="check"><input type="checkbox" id="thermalVent"> Incluir ventilación forzada (rejilla + filtro + ventilador + termostato)</label><div id="thermalNote" class="muted small"></div></div></div><div class="menu phase-wrap"><button type="button" id="phasesBtn" class="phase-btn on" aria-haspopup="true" title="Ver conexión gráfica por fase (R marrón · S negro · T rojo · N celeste) y balance de cargas AEA 90364"><span class="phase-dots" aria-hidden="true"><span class="phase-dot" style="background:#7B3F1D"></span><span class="phase-dot" style="background:#1E242B"></span><span class="phase-dot" style="background:#D92D20"></span></span><span id="phasesBtnLabel">Fases</span></button><div id="phasesPop" class="popover phase-pop" hidden><strong>Conexión y balance de fases (AEA 90364)</strong><label class="check"><input type="checkbox" id="phaseMarkersChk" checked> Mostrar bornes de fase (R·S·T·N) en equipos</label><label class="check"><input type="checkbox" id="phaseLinesChk"> Trazar líneas de alimentación por fase</label><div id="phaseBars" class="phase-bars"></div><div id="phaseSummary" class="muted small"></div><button type="button" id="autoBalancePhasesBtn" class="secondary">Auto-equilibrar fases (R-S-T)</button></div></div></div><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 2450"></svg>
 <div class="zoom"><button id="measureBtn" class="icon" title="Regla de medición en mm (clic en dos puntos)">📏</button><button id="fit" class="icon" title="Ver tablero completo">⤢</button><button id="focus" class="icon" title="Acercar a los equipos">◎</button><button id="zoomOut" class="icon" aria-label="Alejar">−</button><span id="zoomLabel" class="muted">100%</span><button id="zoomIn" class="icon" aria-label="Acercar">＋</button></div>
 <div id="editor" class="card" hidden><div class="card-head"><strong id="selName"></strong><span id="selTag" class="muted"></span></div>
 <label>Circuito<input id="circuit" placeholder="ej. TS-4.2"></label><label>Descripción de carga<input id="description" placeholder="ej. Equipo rooftop, Tomas…" autocomplete="off"></label><label>Modelo<input id="model"></label><label>Código ABB (para la lista de materiales)<input id="orderCode" placeholder="ej. 1SDA067415R1" autocomplete="off"></label>
+<div id="phaseRow" style="margin:6px 0 8px"><span class="muted" style="font-size:12px;display:block">Fase de conexión (AEA 90364)</span><div id="phaseSeg" class="phase-seg"><button type="button" data-ph="R" title="Fase R (Marrón)">R</button><button type="button" data-ph="S" title="Fase S (Negro)">S</button><button type="button" data-ph="T" title="Fase T (Rojo)">T</button></div><div id="phaseFixed" class="muted small" hidden></div></div>
 <div id="selInfo" class="muted"></div><div class="row"><button id="duplicate" class="secondary" title="Otro igual con el siguiente circuito">Duplicar</button><button id="remove" class="danger">Eliminar</button></div></div>
 <div id="ductCard" class="card" hidden><div class="card-head"><strong id="ductTitle">Canaleta</strong><span id="ductCode" class="muted"></span></div>
 <label>Sección (ancho × profundidad)<select id="ductSec"></select></label><label>Largo (mm)<input id="ductLen" type="number" min="50" step="5"></label>
@@ -267,7 +268,7 @@ function scheduleValidation(){clearTimeout(validationTimer);validationTimer=setT
 async function runValidation(){
  const r=await fetch('/api/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});if(!r.ok)return;
  validationResult=await r.json();invalidTags=new Set(validationResult.findings.filter(f=>f.level==='error').flatMap(f=>f.tags));
- updateChip();updateReserve();updateThermalUi(validationResult.thermal);
+ updateChip();updateReserve();updateThermalUi(validationResult.thermal);updatePhasesUi(validationResult.phases);
  document.querySelectorAll('.device').forEach(g=>{const d=project.devices[+g.dataset.index],hit=g.querySelector('.hitbox');if(hit&&invalidTags.has(d.tag)){hit.style.stroke='#d92d20';hit.style.strokeWidth='5';hit.style.strokeDasharray='7 4'}else if(hit){hit.style.stroke='none'}});
  updateExportSummary();
 }
@@ -532,10 +533,10 @@ ${structureSvg(w,h,project.enclosure.plinthHeight)||`<rect y="${h-project.enclos
  ${labelHolder(d,fx+d.x,yy)}
  <rect class="hitbox" x="${fx+d.x}" y="${yy}" width="${d.w}" height="${d.h}" style="fill:transparent;stroke:none;pointer-events:all"/>
  ${i===selected?`<rect class="sel-box" x="${fx+d.x-2}" y="${yy-2}" width="${d.w+4}" height="${d.h+4}" style="fill:none;stroke:#156bca;stroke-width:3;stroke-dasharray:6 3;pointer-events:none"/>`:''}
- </g>`}).join('');
+ </g>`}).join('')+phaseOverlaySvg(fx,fy,h);
  if(!view)setView();
  $('projectName').textContent=project.project;$('saveStatus').textContent=dirty?'Cambios pendientes':'Guardado';updateExportSummary();scheduleValidation();clearTimeout(normaTimer);normaTimer=setTimeout(()=>runNormativa(),500);
-  $('deviceCount').textContent=project.devices.length;$('deviceList').innerHTML=project.devices.map((d,i)=>`<button class="item ${i===selected?'active':''}" data-index="${i}">${esc(nameOf(d))}<small>${esc(d.model||'')}</small>${d.description?`<small class="desc-sub">${esc(d.description)}</small>`:''}</button>`).join('');
+  $('deviceCount').textContent=project.devices.length;$('deviceList').innerHTML=project.devices.map((d,i)=>{const ph=phaseInfoOf(d,i).phase,ptxt=ph==='RSTN'?'3F+N':ph==='RST'?'3F':ph;return `<button class="item ${i===selected?'active':''}" data-index="${i}">${esc(nameOf(d))}<span class="phase-tag p-${esc(ph)}">${ptxt}</span><small>${esc(d.model||'')}</small>${d.description?`<small class="desc-sub">${esc(d.description)}</small>`:''}</button>`}).join('');
   $('deviceList').querySelectorAll('.item').forEach(a=>a.onclick=()=>select(+a.dataset.index));
   $('editor').hidden=selected===null;const da=selDuct&&ductById(selDuct);if(selDuct&&!da)selDuct=null;$('ductCard').hidden=!da;$('autoDucts').hidden=project.ductMode!=='manual';
   if(da){$('ductTitle').textContent=ductName(da);$('ductCode').textContent=da.orderCode||'';const k=ducts.sections.findIndex(x=>x.widthMm===da.sectionMm&&x.heightMm===da.depthMm);if(document.activeElement!==$('ductSec'))$('ductSec').value=String(Math.max(0,k));if(document.activeElement!==$('ductLen'))$('ductLen').value=Math.round(da.orientation==='v'?da.h:da.w);$('ductRotate').textContent=da.orientation==='v'?'Pasar a horizontal':'Pasar a vertical';
@@ -543,7 +544,9 @@ ${structureSvg(w,h,project.enclosure.plinthHeight)||`<rect y="${h-project.enclos
   if(selected!==null){const d=project.devices[selected];if(!d){selected=null;return render()}
   $('selName').textContent=nameOf(d);$('selTag').textContent=d.circuit?`Plano ${d.tag}`:'';
   if(document.activeElement!==$('circuit'))$('circuit').value=d.circuit??'';if(document.activeElement!==$('description'))$('description').value=d.description??'';if(document.activeElement!==$('model'))$('model').value=d.model??'';if(document.activeElement!==$('orderCode'))$('orderCode').value=d.orderCode??'';{const k=knownCode(d);$('orderCode').placeholder=k?`${k.orderCode} (verificado, va a la lista)`:'falta: cargá el código ABB'}
-  const k=d.mountingKit||shell(d.shell);$('selInfo').textContent=`${d.w} × ${d.h} mm`+(isDin(d)?' · sobre riel DIN':k?.type||k?.kit?` · kit ${k.type||k.kit}`:'');}
+  const k=d.mountingKit||shell(d.shell);$('selInfo').textContent=`${d.w} × ${d.h} mm`+(isDin(d)?' · sobre riel DIN':k?.type||k?.kit?` · kit ${k.type||k.kit}`:'');
+  syncDevicePhaseCard(d,selected);}
+  applyPhaseDim();
   encInfo();
 }
 let openChecked=false;
@@ -562,6 +565,112 @@ function updateThermalUi(th){
  if($('thermalAmbient')&&document.activeElement!==$('thermalAmbient'))$('thermalAmbient').value=th.ambientC??35;
  if($('thermalVent'))$('thermalVent').checked=!!th.forcedVentilation;
  if($('thermalNote'))$('thermalNote').textContent=th.summary||'';
+}
+/* --- Visualización gráfica de fases AEA 90364 (R marrón, S negro, T rojo, N celeste) --- */
+let showPhaseMarkers=true,showPhaseLines=false,phaseFilter=null;
+function phaseColors(){
+ const c=catalog?.layoutRules?.phases?.conductors;
+ return c||{R:{label:'R',name:'Fase R (L1)',hex:'#7B3F1D',textHex:'#FFFFFF'},S:{label:'S',name:'Fase S (L2)',hex:'#1E242B',textHex:'#FFFFFF'},T:{label:'T',name:'Fase T (L3)',hex:'#D92D20',textHex:'#FFFFFF'},N:{label:'N',name:'Neutro (N)',hex:'#0EA5E9',textHex:'#FFFFFF'}};
+}
+function phaseInfoOf(d,idx=0){
+ const s=shell(d.shell),poles=d.poles||s?.poles||(/4P|3P\+N/i.test(d.model||'')?4:/3P/i.test(d.model||'')?3:2);
+ if(poles>=4)return {phase:'RSTN',poles:4,seq:['R','S','T','N'],editable:false};
+ if(poles===3)return {phase:'RST',poles:3,seq:['R','S','T'],editable:false};
+ const srv=validationResult?.phases?.byTag?.[d.tag]?.phase;
+ const ph=(d.phase&&['R','S','T'].includes(String(d.phase).toUpperCase()))?String(d.phase).toUpperCase():(srv&&['R','S','T'].includes(srv)?srv:['R','S','T'][idx%3]);
+ return {phase:ph,poles:2,seq:[ph,'N'],editable:true};
+}
+function deviceMatchesPhase(d,idx,flt){
+ if(!flt)return true;
+ return phaseInfoOf(d,idx).seq.includes(flt);
+}
+function applyPhaseDim(){
+ document.querySelectorAll('#board .device').forEach(g=>{
+  const i=+g.dataset.index,d=project?.devices?.[i];
+  g.classList.toggle('phase-dim',!!(phaseFilter&&d&&!deviceMatchesPhase(d,i,phaseFilter)));
+ });
+}
+function phaseOverlaySvg(fx,fy,h){
+ if(!showPhaseMarkers&&!showPhaseLines&&!phaseFilter)return '';
+ const cols=phaseColors(),devs=project?.devices||[];if(!devs.length)return '';
+ let out='<g id="phaseOverlay" style="pointer-events:none">';
+ const wantLines=showPhaseLines||!!phaseFilter;
+ if(wantLines){
+  // Agrupar equipos por fila (Y similar) para trazar barras colectoras horizontales R-S-T-N arriba de cada fila
+  const rows=[];
+  devs.forEach((d,i)=>{
+   const yy=h-fy-d.y-d.h;
+   let r=rows.find(row=>Math.abs(row.topY-yy)<45);
+   if(!r){r={topY:yy,items:[]};rows.push(r)}
+   r.topY=Math.min(r.topY,yy);r.items.push({d,i,yy});
+  });
+  const order=['R','S','T','N'];
+  rows.forEach(row=>{
+   const minX=Math.min(...row.items.map(it=>fx+it.d.x))-8;
+   const maxX=Math.max(...row.items.map(it=>fx+it.d.x+it.d.w))+8;
+   const busBase=row.topY-12;
+   const used=new Set();
+   row.items.forEach(it=>phaseInfoOf(it.d,it.i).seq.forEach(c=>used.add(c)));
+   order.forEach((ph,k)=>{
+    if(!used.has(ph))return;
+    const by=busBase-k*3.8,c=cols[ph]?.hex||'#333',op=phaseFilter&&phaseFilter!==ph?.12:.88;
+    out+=`<line x1="${minX}" y1="${by}" x2="${maxX}" y2="${by}" stroke="${c}" stroke-width="${phaseFilter===ph?2.4:1.6}" stroke-linecap="round" opacity="${op}"/>`;
+   });
+   row.items.forEach(({d,i,yy})=>{
+    const info=phaseInfoOf(d,i),pw=d.w/info.seq.length;
+    info.seq.forEach((ph,pIdx)=>{
+     const px=fx+d.x+(pIdx+.5)*pw,k=order.indexOf(ph),by=busBase-k*3.8,c=cols[ph]?.hex||'#333';
+     const op=phaseFilter&&phaseFilter!==ph?.12:.92;
+     out+=`<line x1="${px.toFixed(1)}" y1="${by.toFixed(1)}" x2="${px.toFixed(1)}" y2="${(yy-2).toFixed(1)}" stroke="${c}" stroke-width="${phaseFilter===ph?2.2:1.5}" opacity="${op}"/><circle cx="${px.toFixed(1)}" cy="${by.toFixed(1)}" r="${phaseFilter===ph?2.6:1.9}" fill="${c}" opacity="${op}"/>`;
+    });
+   });
+  });
+ }
+ if(showPhaseMarkers||phaseFilter){
+  devs.forEach((d,i)=>{
+   const yy=h-fy-d.y-d.h,info=phaseInfoOf(d,i),pw=d.w/info.seq.length;
+   const capW=Math.min(Math.max(pw-2.2,6.5),13),capH=7.6,fs=Math.min(capH*0.72,capW*0.72);
+   const dim=phaseFilter&&!deviceMatchesPhase(d,i,phaseFilter);
+   info.seq.forEach((ph,pIdx)=>{
+    const cx=fx+d.x+(pIdx+.5)*pw,cy=yy-capH/2-0.8,spec=cols[ph]||{hex:'#333',textHex:'#fff'};
+    const op=dim?.18:(phaseFilter&&phaseFilter!==ph?.35:1);
+    out+=`<g opacity="${op}"><rect x="${(cx-capW/2).toFixed(1)}" y="${(cy-capH/2).toFixed(1)}" width="${capW.toFixed(1)}" height="${capH.toFixed(1)}" rx="2" fill="${spec.hex}" stroke="#fff" stroke-width="0.6"/><text x="${cx.toFixed(1)}" y="${(cy+fs*0.35).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="800" font-family="Arial" fill="${spec.textHex}">${ph}</text></g>`;
+   });
+  });
+ }
+ return out+'</g>';
+}
+function syncDevicePhaseCard(d,idx){
+ if(!$('phaseRow'))return;
+ const info=phaseInfoOf(d,idx),cols=phaseColors();
+ $('phaseSeg').hidden=!info.editable;
+ $('phaseFixed').hidden=info.editable;
+ if(info.editable){
+  $('phaseSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ph===info.phase));
+ }else{
+  $('phaseFixed').innerHTML=info.seq.map(p=>`<span class="phase-tag" style="background:${cols[p]?.hex||'#333'};color:${cols[p]?.textHex||'#fff'};margin-left:0;margin-right:4px">${p}</span>`).join('')+`<span>Trifásico (${info.poles}P)</span>`;
+ }
+}
+function updatePhasesUi(ph){
+ if(!$('phasesBtn'))return;
+ const cols=phaseColors();
+ if(!ph){$('phasesBtnLabel').textContent='Fases';return}
+ const imb=Number(ph.imbalancePct||0),warn=ph.status==='warning';
+ $('phasesBtn').className='phase-btn'+(warn?' warn':(showPhaseMarkers||showPhaseLines||phaseFilter)?' on':'');
+ $('phasesBtnLabel').textContent=phaseFilter?`Fase ${phaseFilter}`:(warn?`Fases · ${imb.toFixed(0)}% !`:'Fases');
+ const loads=ph.loadsA||{R:0,S:0,T:0},cnts=ph.counts||{R:0,S:0,T:0},mx=Math.max(loads.R||0,loads.S||0,loads.T||0,1);
+ if($('phaseBars')){
+  $('phaseBars').innerHTML=['R','S','T'].map(k=>{
+   const val=loads[k]||0,pct=Math.round(100*val/mx),c=cols[k]?.hex||'#333',on=phaseFilter===k;
+   return `<button type="button" class="phase-bar-row ${on?'on':''}" data-ph-flt="${k}"><div class="phase-bar-head"><span><span class="phase-dot" style="background:${c};margin-right:5px"></span><strong>${esc(cols[k]?.name||'Fase '+k)}</strong></span><span><strong>${val.toFixed(0)} A</strong> · ${cnts[k]||0} circ.</span></div><div class="phase-bar-track"><div class="phase-bar-fill" style="width:${pct}%;background:${c}"></div></div></button>`;
+  }).join('');
+  $('phaseBars').querySelectorAll('[data-ph-flt]').forEach(b=>b.onclick=()=>{
+   phaseFilter=phaseFilter===b.dataset.phFlt?null:b.dataset.phFlt;
+   updatePhasesUi(validationResult?.phases);render();
+   notice(phaseFilter?`Mostrando equipos en Fase ${phaseFilter} (clic de nuevo para ver todas).`:'Mostrando todas las fases.');
+  });
+ }
+ if($('phaseSummary'))$('phaseSummary').textContent=`Desbalance R-S-T: ${imb.toFixed(1).replace('.',',')} % (${warn?'revisar equilibrio':'equilibrado'} · máx. ${ph.maxImbalancePct||20} %). Hacé clic en una fase para resaltarla.`;
 }
 function syncSelectionUi(){
  const scene=$('boardScene');
@@ -613,6 +722,7 @@ function syncSelectionUi(){
   if(document.activeElement!==$('orderCode'))$('orderCode').value=d.orderCode??'';
   {const k=knownCode(d);$('orderCode').placeholder=k?`${k.orderCode} (verificado, va a la lista)`:'falta: cargá el código ABB'}
   const k=d.mountingKit||shell(d.shell);$('selInfo').textContent=`${d.w} × ${d.h} mm`+(isDin(d)?' · sobre riel DIN':k?.type||k?.kit?` · kit ${k.type||k.kit}`:'');
+  if(typeof syncDevicePhaseCard==='function')syncDevicePhaseCard(d,selected);
  }
 }
 function select(i){selected=i;selDuct=null;syncSelectionUi();$('deviceList').querySelector('.item.active')?.scrollIntoView({block:'nearest'})}
@@ -644,8 +754,21 @@ projectList=await fetch('/api/projects').then(x=>x.json());renderProjectCards();
 const runAuto=async(free,only,noSnap=false)=>{const q=new URLSearchParams();if(free)q.set('free','1');if(only)q.set('enclosure',only);const r=await fetch('/api/autolayout?'+q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});const data=await r.json();if(!r.ok){notice(data.error);return{ok:false,error:data.error}}if(!noSnap)snapshot();const prevEnc=project.enclosure.id,prevLabel=encSpec()?.label;project=data.project;selected=null;const e=catalog.enclosures.find(v=>v.id===data.summary.gabinete),s=data.summary,changed=prevEnc!==s.gabinete;$('enclosure').value=s.gabinete;findings=data.findings||[];
   if(changed)view=null;render();updateChip();notice((changed&&prevLabel?`El gabinete cambió: ${prevLabel} → ${e.label} (no entraba en el anterior).`:'Tablero armado en '+e.label)+(s.alternativaRielLibre?` · con riel libre entraría en ${s.alternativaRielLibre.label}`:'')+(changed&&manualDucts().length?' Revisá tus canaletas: el gabinete es otro.':''));return{ok:true,gabinete:e.label,changed}};window.runAuto=runAuto;
   $('autoLayout').onclick=()=>{$('moreMenu').hidden=true;runAuto(false)};$('autoFree').onclick=()=>{$('moreMenu').hidden=true;runAuto(true)};
-  $('normaChip').onclick=e=>{e.stopPropagation();$('moreMenu').hidden=true;$('signalsPop').hidden=true;if($('thermalPop'))$('thermalPop').hidden=true;$('normaPanel').hidden=!$('normaPanel').hidden};$('moreBtn').onclick=e=>{e.stopPropagation();$('normaPanel').hidden=true;$('signalsPop').hidden=true;if($('thermalPop'))$('thermalPop').hidden=true;$('moreMenu').hidden=!$('moreMenu').hidden};
-  if($('thermalBtn'))$('thermalBtn').onclick=e=>{e.stopPropagation();$('normaPanel').hidden=true;$('moreMenu').hidden=true;$('signalsPop').hidden=true;$('thermalPop').hidden=!$('thermalPop').hidden};
+  $('normaChip').onclick=e=>{e.stopPropagation();$('moreMenu').hidden=true;$('signalsPop').hidden=true;if($('thermalPop'))$('thermalPop').hidden=true;if($('phasesPop'))$('phasesPop').hidden=true;$('normaPanel').hidden=!$('normaPanel').hidden};$('moreBtn').onclick=e=>{e.stopPropagation();$('normaPanel').hidden=true;$('signalsPop').hidden=true;if($('thermalPop'))$('thermalPop').hidden=true;if($('phasesPop'))$('phasesPop').hidden=true;$('moreMenu').hidden=!$('moreMenu').hidden};
+  if($('thermalBtn'))$('thermalBtn').onclick=e=>{e.stopPropagation();$('normaPanel').hidden=true;$('moreMenu').hidden=true;$('signalsPop').hidden=true;if($('phasesPop'))$('phasesPop').hidden=true;$('thermalPop').hidden=!$('thermalPop').hidden};
+  if($('phasesBtn'))$('phasesBtn').onclick=e=>{e.stopPropagation();$('normaPanel').hidden=true;$('moreMenu').hidden=true;$('signalsPop').hidden=true;if($('thermalPop'))$('thermalPop').hidden=true;$('phasesPop').hidden=!$('phasesPop').hidden};
+  if($('phaseMarkersChk'))$('phaseMarkersChk').onchange=()=>{showPhaseMarkers=$('phaseMarkersChk').checked;updatePhasesUi(validationResult?.phases);render()};
+  if($('phaseLinesChk'))$('phaseLinesChk').onchange=()=>{showPhaseLines=$('phaseLinesChk').checked;updatePhasesUi(validationResult?.phases);render()};
+  if($('autoBalancePhasesBtn'))$('autoBalancePhasesBtn').onclick=async()=>{
+   const r=await fetch('/api/phases/balance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
+   const d=await r.json();if(!r.ok)return notice(d.error);
+   snapshot();project=d.project;phaseFilter=null;render();updatePhasesUi(d.phases);
+   notice(`Fases R-S-T equilibradas (desbalance ${Number(d.phases.imbalancePct).toFixed(1).replace('.',',')} %).`);
+  };
+  if($('phaseSeg'))$('phaseSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   if(selected===null||!project.devices[selected])return;
+   snapshot();project.devices[selected].phase=b.dataset.ph;render();notice(`${nameOf(project.devices[selected])} conectado a Fase ${b.dataset.ph}.`);
+  });
   const applyThermalChange=()=>{snapshot();project.thermal=Object.assign({},project.thermal||{},{mounting:$('thermalMounting').value,ambientC:Math.max(10,Math.min(55,+$('thermalAmbient').value||35)),forcedVentilation:$('thermalVent').checked});markDirty();runValidation();loadBom()};
   if($('thermalMounting'))$('thermalMounting').onchange=applyThermalChange;
   if($('thermalAmbient'))$('thermalAmbient').onchange=applyThermalChange;

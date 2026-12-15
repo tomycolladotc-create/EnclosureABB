@@ -42,6 +42,7 @@ hidden = [
     "actualizador",
     "borneras",
     "checklist_normativo",
+    "fases",
     "importador_tabla",
     "obras",
     "precios",

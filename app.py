@@ -177,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
             data["orderCodes"] = codes  # códigos verificados: el editor muestra cuál irá a la lista
             data["deviceCatalog"] = catalog_devices(data, codes)
             rules = json.loads((ROOT / "datos" / "reglas_layout.json").read_text(encoding="utf-8"))
-            data["layoutRules"] = {"labels": rules["labels"], "plano": {k: rules["planoUnifilar"][k] for k in ("fieldLabels", "revisionColumns")}}
+            data["layoutRules"] = {"labels": rules["labels"], "phases": rules.get("phases", {}), "plano": {k: rules["planoUnifilar"][k] for k in ("fieldLabels", "revisionColumns")}}
 
             return self.send_data(200, data)
         if route == "/api/ducts":  # secciones estándar de canaleta (catálogo ABB) para dibujarlas a mano
@@ -413,6 +413,15 @@ class Handler(BaseHTTPRequestHandler):
                 project = json.loads(blob)
                 catalog = _cached_json(CATALOG)
                 return self.send_data(200, termico.analyze_thermal(project, catalog))
+            except (ValueError, KeyError, TypeError) as exc:
+                return self.send_data(422, {"error": str(exc)})
+        if route == "/api/phases/balance":
+            try:
+                import fases
+                project = json.loads(blob)
+                catalog = _cached_json(CATALOG)
+                balanced, analysis = fases.balance_phases(project, catalog)
+                return self.send_data(200, {"project": balanced, "phases": analysis})
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(422, {"error": str(exc)})
         if route == "/api/borneras":

@@ -3,6 +3,11 @@
 > Si pasa de 15 entradas, mover las viejas a `docs/bitacora_vieja.md`.
 > Formato: `## fecha hora · agente` + Hecho / Archivos / Ojo / Siguiente.
 
+## 2026-12-15 00:35 · Antigravity · Visualización gráfica de fases AEA 90364 (R marrón · S negro · T rojo · N celeste), líneas de alimentación y balance R-S-T
+- Hecho: creado `fases.py` y reglas `phases` en `datos/reglas_layout.json` (colores normalizados AEA 90364-7-771 / IRAM 2183, secuencia por polo, cálculo de carga/desbalance R-S-T y auto-equilibrio LPT en `/api/phases/balance`). En el editor (`web/index.html`, `web/styles.css`): bornes de color `R·S·T·N` sobre cada polo del equipo, trazado opcional de líneas de alimentación por fase, botón/popover **Fases** con barras de carga interactivas para filtrar/resaltar una fase en el tablero, píldoras de fase en la lista lateral y selector directo `R / S / T` en la tarjeta de equipos 2P/1P+N.
+- Archivos: `fases.py`, `datos/reglas_layout.json`, `validacion.py`, `app.py`, `packaging/enclosure_abb.spec`, `web/index.html`, `web/styles.css`, `tests/test_fases.py`, `ESTADO.md`, `BITACORA.md`.
+- Verificado: inspección visual de capturas (popover de balance, filtro de fase T, líneas y selector en tarjeta), 275/275 unitarias y 164/164 e2e en navegador real OK.
+
 ## 2026-12-14 23:05 · Antigravity · Release Windows `v1.1.0` compilada, verificada y publicada en GitHub
 - Hecho: actualizados `packaging/enclosure_abb.spec` (+9 módulos nuevos P1–P4 en `hiddenimports`), `packaging/build_exe.py` y `actualizador.py` a `1.1.0`; compilados `EnclosureABB-Setup.exe` (39,1 MB) y `EnclosureABB-Portable.zip` (52,2 MB) con `SHA256SUMS.txt` y publicados como Release `v1.1.0` (*Latest*) en GitHub.
 - Archivos: `packaging/enclosure_abb.spec`, `packaging/build_exe.py`, `actualizador.py`, `ESTADO.md`, `BITACORA.md` (instaladores y hashes quedan en `salida/instalador/`, fuera de git).

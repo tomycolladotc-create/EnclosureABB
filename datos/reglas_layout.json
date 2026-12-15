@@ -395,6 +395,18 @@
   "ABB_PUERTA_CERRADA": {"color": 7, "lineweight": 18},
   "ABB_PUERTA_GRABADO": {"color": 7, "lineweight": 9},
   "ABB_PUERTA_SENIALIZACION": {"color": 1, "lineweight": 9},
-  "ABB_PUERTA_CARTEL": {"color": 2, "lineweight": 9}
+  "ABB_PUERTA_CARTEL": {"color": 2, "lineweight": 9},
+  "ABB_FASES": {"color": 7, "lineweight": 9}
+ },
+ "phases": {
+  "_ayuda": "Colores normalizados de fases y neutro en Argentina (AEA 90364-7-771 / IRAM 2183) y umbral de aviso de desbalance entre fases R-S-T.",
+  "source": "AEA 90364-7-771 / IRAM 2183",
+  "maxImbalancePercent": 20,
+  "conductors": {
+   "R": {"label": "R", "name": "Fase R (L1)", "hex": "#7B3F1D", "textHex": "#FFFFFF"},
+   "S": {"label": "S", "name": "Fase S (L2)", "hex": "#1E242B", "textHex": "#FFFFFF"},
+   "T": {"label": "T", "name": "Fase T (L3)", "hex": "#D92D20", "textHex": "#FFFFFF"},
+   "N": {"label": "N", "name": "Neutro (N)", "hex": "#0EA5E9", "textHex": "#FFFFFF"}
+  }
  }
 }

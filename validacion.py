@@ -161,6 +161,13 @@ def validate(project, catalog, rules):
         bucket = "errors" if finding["level"] == "error" else "warnings"
         counts[bucket] += 1
         by_group[grp][bucket] += 1
+    phases = None
+    try:
+        import fases
+        phases = fases.analyze_phases(project, catalog)
+    except Exception:
+        pass
+
     return {
         "ok": counts["errors"] == 0,
         **counts,
@@ -168,6 +175,7 @@ def validate(project, catalog, rules):
         "reserve": reserve,
         "ductFill": duct_fill,
         "thermal": thermal,
+        "phases": phases,
         "summaryByGroup": by_group,
     }
 
