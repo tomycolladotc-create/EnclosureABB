@@ -3,6 +3,11 @@
 > Si pasa de 15 entradas, mover las viejas a `docs/bitacora_vieja.md`.
 > Formato: `## fecha hora · agente` + Hecho / Archivos / Ojo / Siguiente.
 
+## 2026-12-14 23:05 · Antigravity · Release Windows `v1.1.0` compilada, verificada y publicada en GitHub
+- Hecho: actualizados `packaging/enclosure_abb.spec` (+9 módulos nuevos P1–P4 en `hiddenimports`), `packaging/build_exe.py` y `actualizador.py` a `1.1.0`; compilados `EnclosureABB-Setup.exe` (39,1 MB) y `EnclosureABB-Portable.zip` (52,2 MB) con `SHA256SUMS.txt` y publicados como Release `v1.1.0` (*Latest*) en GitHub.
+- Archivos: `packaging/enclosure_abb.spec`, `packaging/build_exe.py`, `actualizador.py`, `ESTADO.md`, `BITACORA.md` (instaladores y hashes quedan en `salida/instalador/`, fuera de git).
+- Verificado: smoke test real sobre `EnclosureABB.exe` (arranque 0,14 s, 54,5 MB RAM, 83 equipos / 35 gabinetes, todos los endpoints P1–P4 + DXF/PDF OK, autocierre limpio `exit=0`), 272/272 unitarias y 164/164 e2e en navegador real OK.
+
 ## 2026-12-14 22:25 · Antigravity · Optimización de fluidez 60–144 FPS (selección sin re-render, zoom al puntero, sin feDropShadow, caché JSON)
 - Hecho: aplicadas las 6 optimizaciones de fluidez en editor y servidor: eliminado `filter="url(#shPlate)"` (`feDropShadow` sobre placa) reemplazado por sombra plana; zoom con rueda hacia el puntero agrupado en `requestAnimationFrame`; selección/deselección instantánea (`syncSelectionUi`) sin reconstruir `scene.innerHTML` ni disparar `/api/validate`+`/api/normativa`; `will-change: transform` + `#board.is-dragging` desactivando hit-testing de nodos ajenos durante el arrastre (`0,0033 ms/frame`); `content-visibility: auto` en catálogo y tarjetas; y caché en memoria por `mtime_ns` (`_cached_json`) para `catalogo_abb.json` y `reglas_validacion.json` en `app.py` (`/api/validate` ~15,8 ms).
 - Archivos: `web/index.html`, `web/styles.css`, `app.py`, `BITACORA.md`.
